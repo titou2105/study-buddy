@@ -1,0 +1,26 @@
+# Study Buddy
+
+A terminal AI tutor that answers questions and builds step-by-step learning paths — grounded in **official documentation** only (git-scm.com, AWS docs, …), with sources cited on every answer.
+
+## Features
+- Ask anything about a supported subject (Git, AWS, maths, history): the agent reads the relevant official page, explains it simply and cites the URL.
+- `/parcours <subject>`: switch to a guided course of 5 progressive lessons, one at a time, with check questions.
+- Domain allowlist: the agent can only read pages from approved official sites (`src/config/subjects.ts`).
+- Fully runnable offline in **mock mode**, no API key required.
+
+## Stack
+TypeScript · Node.js · [Claude API](https://platform.claude.com) (`@anthropic-ai/sdk`, tool use)
+
+## Run locally
+```bash
+npm install
+cp .env.example .env   # defaults to mock mode
+npm start
+```
+
+Switch to real mode in `.env`:
+- `SOURCE_PROVIDER=real`: fetch the real official pages (free)
+- `LLM_PROVIDER=claude` + `ANTHROPIC_API_KEY`: use Claude (pay-as-you-go)
+
+## Roadmap
+Progress tracking · web UI (Next.js) · more subjects

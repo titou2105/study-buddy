@@ -1,0 +1,135 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { SUBJECTS } from "../config/subjects.js";
+import type { SourceProvider } from "../sources/types.js";
+import type { Tutor } from "./types.js";
+
+import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
+
+/** Garde-fou : nombre max d'allers-retours outil <-> IA pour une seule réponse. */
+const MAX_TOOL_ROUNDS = 8;
+
+/** Modèles qui acceptent le repli automatique côté serveur en cas de refus. */
+const MODELS_WITH_FALLBACK = new Set([
+  "claude-opus-5-5",
+  "claude-opus-5",
+  "claude-sonnet-5-5",
+  "claude-fable-5-2",
+  "claude-fable-5-1",
+]);
+
+const READ_DOC_TOOL: Beta.BetaTool = {
+  name: "lire_doc_officielle",
+  description:
+    "Lit une page de documentation officielle et renvoie son titre, son URL et un extrait de texte. " +
+    "Seuls les domaines de la liste blanche sont acceptés ; toute autre URL renvoie une erreur.",
+  input_schema: {
+    type: "object",
+    properties: {
+      url: { type: "string", description: "URL https complète d'une page sur un domaine autorisé." },
+    },
+    required: ["url"],
+    additionalProperties: false,
+  },
+  strict: true,
+};
+
+function buildSystemPrompt(): string {
+  const subjects = SUBJECTS.map(
+    (s) => `- ${s.label} (id: ${s.id}) — domaines : ${s.allowedDomains.join(", ")} — point de départ : ${s.startUrl}`,
+  ).join("\n");
+
+  return `Tu es Study Buddy, un tuteur patient pour un adulte débutant. Tu réponds en français, en tutoyant, avec des phrases courtes.
+
+Sujets et sites officiels autorisés :
+${subjects}
+
+Comment tu travailles :
+- Avant d'expliquer un fait, lis la page officielle pertinente avec l'outil lire_doc_officielle. Tu peux deviner l'URL précise d'une page à partir du point de départ ; si elle échoue, essaie une autre page du même site.
+- Explique avec tes mots et une analogie du quotidien. Ne recopie pas de longs passages de la source.
+- Termine chaque explication par une ligne « Source : <titre> — <url> » avec la ou les pages réellement lues.
+- Si la question sort des sujets autorisés, dis-le simplement et propose les sujets disponibles.
+
+Mode parcours (quand on te le demande) :
+- Propose un plan de 5 leçons progressives, puis enseigne UNE leçon à la fois.
+- Chaque leçon : explication courte, exemple concret, une question de vérification. Attends la réponse avant de passer à la suite.`;
+}
+
+export class ClaudeTutor implements Tutor {
+  private readonly client = new Anthropic();
+  private readonly model = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
+  private readonly messages: Beta.BetaMessageParam[] = [];
+
+  constructor(private readonly sources: SourceProvider) {}
+
+  ask(question: string): Promise<string> {
+    return this.send(question);
+  }
+
+  startPath(topic: string): Promise<string> {
+    return this.send(`Passe en mode parcours sur le sujet : ${topic}. Commence par le plan des 5 leçons.`);
+  }
+
+  /** Boucle d'agent : on appelle Claude, on exécute ses outils, jusqu'à la réponse finale. */
+  private async send(userText: string): Promise<string> {
+    this.messages.push({ role: "user", content: userText });
+
+    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      const response = await this.client.beta.messages.create({
+        model: this.model,
+        max_tokens: 16000,
+        system: buildSystemPrompt(),
+        tools: [READ_DOC_TOOL],
+        output_config: { effort: "medium" },
+        messages: this.messages,
+        // Si le modèle refuse une demande, le serveur bascule vers un autre modèle adapté.
+        ...(MODELS_WITH_FALLBACK.has(this.model)
+          ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+          : {}),
+      });
+
+      // On garde la réponse complète (pas juste le texte) dans l'historique.
+      this.messages.push({ role: "assistant", content: response.content });
+
+      if (response.stop_reason === "refusal") {
+        return "Désolé, je ne peux pas répondre à cette demande.";
+      }
+      if (response.stop_reason === "pause_turn") continue;
+
+      const toolCalls = response.content.filter((b): b is Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (response.stop_reason !== "tool_use" || toolCalls.length === 0) {
+        const text = extractText(response.content);
+        return response.stop_reason === "max_tokens" ? `${text}\n\n(réponse coupée : trop longue)` : text;
+      }
+
+      // Tous les résultats d'outils repartent dans UN seul message utilisateur.
+      const results = await Promise.all(toolCalls.map((call) => this.runTool(call)));
+      this.messages.push({ role: "user", content: results });
+    }
+
+    return "Je n'ai pas réussi à trouver la bonne page officielle. Reformule ta question ?";
+  }
+
+  private async runTool(call: Beta.BetaToolUseBlock): Promise<Beta.BetaToolResultBlockParam> {
+    try {
+      const { url } = call.input as { url: string };
+      console.log(`  📖 lecture : ${url}`);
+      const page = await this.sources.fetchPage(url);
+      return {
+        type: "tool_result",
+        tool_use_id: call.id,
+        content: JSON.stringify(page),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { type: "tool_result", tool_use_id: call.id, content: message, is_error: true };
+    }
+  }
+}
+
+function extractText(content: Beta.BetaContentBlock[]): string {
+  return content
+    .filter((b): b is Beta.BetaTextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("\n")
+    .trim();
+}
