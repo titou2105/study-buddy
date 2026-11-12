@@ -21,14 +21,14 @@ export const MOCK_PAGES: Record<string, DocPage> = {
       "compartiments (buckets). Chaque objet a une clé unique et peut être public ou privé.",
   },
   maths: {
-    url: "https://fr.khanacademy.org/math/derivees",
+    url: "https://fr.wikipedia.org/wiki/D%C3%A9riv%C3%A9e",
     title: "Introduction aux dérivées",
     excerpt:
       "La dérivée d'une fonction en un point mesure la pente de sa tangente, " +
       "c'est-à-dire la vitesse à laquelle la fonction varie à cet endroit.",
   },
   histoire: {
-    url: "https://www.lumni.fr/lycee/histoire/revolution-francaise",
+    url: "https://fr.wikipedia.org/wiki/R%C3%A9volution_fran%C3%A7aise",
     title: "La Révolution française",
     excerpt:
       "En 1789, la convocation des États généraux ouvre une crise politique. " +

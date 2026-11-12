@@ -48,12 +48,28 @@ function htmlToText(html: string): string {
   return decodeEntities(withoutNoise).replace(/\s+/g, " ").trim();
 }
 
+/** Entités nommées les plus courantes, dont les accents français (ex. Lumni écrit « vid&eacute;os »). */
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
+  eacute: "é", egrave: "è", ecirc: "ê", euml: "ë", Eacute: "É", Egrave: "È", Ecirc: "Ê",
+  agrave: "à", acirc: "â", Agrave: "À", ccedil: "ç", Ccedil: "Ç",
+  icirc: "î", iuml: "ï", ocirc: "ô", ugrave: "ù", ucirc: "û", uuml: "ü", oelig: "œ",
+  laquo: "«", raquo: "»", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”",
+  hellip: "…", ndash: "–", mdash: "—", euro: "€",
+};
+
 function decodeEntities(text: string): string {
-  return text
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'");
+  return (
+    text
+      // Entités nommées connues ; les inconnues sont laissées telles quelles.
+      .replace(/&([a-z]+);/gi, (match, name: string) => NAMED_ENTITIES[name] ?? match)
+      // Entités numériques, ex. &#039; (apostrophe, utilisée par Wikipédia) ou &#x2019;.
+      .replace(/&#(\d+);/g, (match, code: string) => fromCodePointSafe(Number(code), match))
+      .replace(/&#x([0-9a-f]+);/gi, (match, hex: string) => fromCodePointSafe(parseInt(hex, 16), match))
+  );
+}
+
+/** String.fromCodePoint plante sur un code invalide : dans ce cas, on garde le texte d'origine. */
+function fromCodePointSafe(code: number, fallback: string): string {
+  return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : fallback;
 }

@@ -33,17 +33,19 @@ export const SUBJECTS: Subject[] = [
     id: "maths",
     label: "Mathématiques",
     keywords: ["math", "maths", "équation", "fonction", "dérivée", "probabilité", "théorème"],
-    // À valider : programmes officiels (Éduscol) + cours gratuits reconnus.
-    allowedDomains: ["eduscol.education.gouv.fr", "fr.khanacademy.org"],
-    startUrl: "https://fr.khanacademy.org/math",
+    // Wikipédia : pas un site « officiel », mais la seule source fiable lisible sans JavaScript.
+    // (Khan Academy et Éduscol bloquent les robots : testé le 2026-11-12.)
+    allowedDomains: ["fr.wikipedia.org"],
+    startUrl: "https://fr.wikipedia.org/wiki/Math%C3%A9matiques",
   },
   {
     id: "histoire",
     label: "Histoire",
     keywords: ["histoire", "révolution", "guerre", "roi", "empire", "siècle"],
-    // À valider : sources publiques françaises.
-    allowedDomains: ["www.lumni.fr", "www.vie-publique.fr", "gallica.bnf.fr"],
-    startUrl: "https://www.lumni.fr/lycee/histoire",
+    // Sources publiques françaises + Wikipédia, toutes lisibles sans JavaScript.
+    // (Gallica bloque les robots, Vie-publique est vide sans JavaScript : testé le 2026-11-12.)
+    allowedDomains: ["www.lumni.fr", "histoire-image.org", "fr.wikipedia.org"],
+    startUrl: "https://www.lumni.fr/dossier/revisions-bac-histoire",
   },
 ];
 
