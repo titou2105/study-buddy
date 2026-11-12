@@ -32,9 +32,12 @@ export class RealSourceProvider implements SourceProvider {
   }
 }
 
+/** Titre de la page : la balise <title>, sinon le premier <h1> (certaines docs, comme AWS, n'ont pas de <title>). */
 function extractTitle(html: string): string | undefined {
-  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  return match ? decodeEntities(match[1]).trim() : undefined;
+  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  if (!match) return undefined;
+  const title = decodeEntities(match[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  return title || undefined;
 }
 
 /** Conversion HTML -> texte volontairement simple (pas besoin d'une librairie pour la v0). */

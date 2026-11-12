@@ -18,15 +18,25 @@ async function main(): Promise<void> {
   console.log(`🎓 Study Buddy — tuteur : ${process.env.LLM_PROVIDER ?? "mock"}, sources : ${process.env.SOURCE_PROVIDER ?? "mock"}`);
   console.log(HELP);
 
+  // L'entrée peut se fermer pendant qu'on attend une réponse (Ctrl+D, ou lignes envoyées
+  // d'un coup puis fin du flux) : afficher l'invite sur un readline fermé ferait planter l'app.
+  let closed = false;
+  rl.on("close", () => {
+    closed = true;
+  });
+  const prompt = (): void => {
+    if (!closed) rl.prompt();
+  };
+
   rl.setPrompt("\n> ");
-  rl.prompt();
+  prompt();
 
   // Lecture ligne par ligne : fonctionne au clavier comme avec des lignes envoyées d'un coup.
   for await (const rawLine of rl) {
     const line = rawLine.trim();
     if (line === "/quitter") break;
     if (!line) {
-      rl.prompt();
+      prompt();
       continue;
     }
 
@@ -43,7 +53,7 @@ async function main(): Promise<void> {
       // Une erreur (réseau, clé API…) ne doit pas faire planter toute la session.
       console.error(`⚠️  ${error instanceof Error ? error.message : String(error)}`);
     }
-    rl.prompt();
+    prompt();
   }
 
   rl.close();

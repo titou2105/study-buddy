@@ -28,7 +28,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-11-11 : v0 terminal opérationnelle en mode mock (questions + parcours). Le mode Claude réel est codé et compile, mais n'a pas été testé (pas de clé API). Prochaine étape : tester `SOURCE_PROVIDER=real`, puis `LLM_PROVIDER=claude` avec une clé. À trancher : les sites de référence pour les maths et l'histoire.
+2026-11-12 : `SOURCE_PROVIDER=real` testé. Git (git-scm.com) et AWS (docs.aws.amazon.com) OK, liste blanche OK. Corrigés : plantage de readline quand l'entrée se ferme pendant une requête, titre manquant sur les pages sans `<title>` (repli sur `<h1>`). KO : maths (Khan Academy renvoie une page anti-robot, à ne pas contourner) et histoire (lumni.fr/lycee/histoire en 404). Prochaine étape : choisir des sites maths/histoire lisibles sans JavaScript, puis tester `LLM_PROVIDER=claude` avec une clé.
 
 ## Décisions
 - 2026-11-11 : SDK API Claude plutôt que l'Agent SDK, pour garder le contrôle des domaines lisibles et simplifier le mode mock.
