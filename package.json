@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/index.ts",
-    "typecheck": "tsc --noEmit",
-    "cockpit": "tsx scripts/cockpit.ts"
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "ai",
