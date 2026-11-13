@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": {
     "name": "Study Buddy",
-    "tagline": "Un tuteur IA qui ne t'invente rien, te fait progresser pas à pas, se souvient de toi et te donne des supports à partager.",
+    "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
     "updatedAt": "2026-11-13",
     "repo": "titou2105/study-buddy"
   },
@@ -10,75 +10,77 @@
     "horizon": "12 à 18 mois",
     "problem": [
       "L'information est éparpillée entre docs officielles, cours et vidéos.",
-      "Un chatbot généraliste peut inventer, et on ne sait pas d'où vient sa réponse.",
+      "Un chatbot généraliste peut inventer, et on ne sait ni d'où vient sa réponse, ni à quel point il est fiable.",
       "Rien ne se souvient de ce qu'on a appris : on repart de zéro à chaque session, et on oublie."
     ],
     "audience": [
-      { "role": "Utilisateur principal", "who": "Thomas : adulte autodidacte, petites sessions, plusieurs sujets (Git, AWS, maths, histoire)", "expects": "Apprendre vraiment, sans se demander si c'est juste" },
-      { "role": "Public vitrine", "who": "Recruteurs et visiteurs du portfolio (mobilité Canada)", "expects": "Comprendre le projet en 2 minutes et le voir tourner" },
-      { "role": "Plus tard", "who": "Audience réseaux sociaux", "expects": "Des contenus visuels clairs et sourcés (frises, fiches)" }
+      { "role": "Utilisateur principal", "who": "Thomas : adulte autodidacte, petites sessions, plusieurs sujets", "expects": "Apprendre vraiment, sans se demander si c'est juste" },
+      { "role": "Public vitrine", "who": "Recruteurs et visiteurs du portfolio (mobilité Canada)", "expects": "Ouvrir un lien, essayer, et voir la preuve que c'est fiable, en 2 minutes" }
     ],
-    "promise": "Un tuteur qui ne t'invente rien, te fait progresser pas à pas, se souvient de toi, et te donne des supports à partager.",
+    "promise": "Un tuteur qui ne t'invente rien, le prouve, et se souvient de toi.",
     "pillars": [
       { "name": "Sourcé", "description": "Chaque réponse s'appuie sur un site de la liste blanche et cite son URL. Pas de source, pas de réponse." },
+      { "name": "Mesuré", "description": "Un jeu de test public vérifie la fiabilité à chaque changement : sources citées, liste blanche respectée, fidélité notée par un modèle « juge »." },
       { "name": "Structuré", "description": "Des parcours d'environ 5 leçons, avec une question de vérification à chaque étape." },
-      { "name": "Mémoire", "description": "Il sait où j'en suis, ce que j'ai raté, et me fait réviser au bon moment." },
-      { "name": "Visuel", "description": "Frises chronologiques, fiches récap, schémas, exportables pour les réseaux." }
+      { "name": "Mémoire", "description": "Il sait où j'en suis, ce que j'ai raté, et me fait réviser au bon moment." }
     ],
     "nonGoals": [
       "Recopier des pages tierces : on résume et on cite (extrait plafonné à 6000 caractères).",
       "Contourner les protections anti-robots d'un site.",
       "Gérer des comptes utilisateurs publics ou une offre payante.",
-      "Faire une app mobile (le web suffira)."
+      "Faire une app mobile (le web suffit).",
+      "Produire des vidéos ou visuels dans l'app : c'est le rôle d'une skill séparée (jalon J5)."
     ],
     "kpis": [
-      { "label": "Réponses citant au moins une source de la liste blanche", "target": "100 % sur le jeu de test", "current": "Pas encore mesuré (US-2.1)" },
+      { "label": "Réponses du jeu de test qui citent une source de la liste blanche", "target": "100 %", "current": "Pas encore mesuré (US-2.1)" },
       { "label": "URL lues hors liste blanche", "target": "0", "current": "0 (garde-fous testés le 2026-11-12)" },
-      { "label": "Usage réel", "target": "≥ 2 sessions par semaine pendant 4 semaines", "current": "Pas encore mesuré" },
-      { "label": "Apprentissage", "target": "≥ 1 parcours terminé, ≥ 70 % de bonnes réponses en révision", "current": "Pas encore mesuré" },
-      { "label": "Coût de l'API", "target": "< 5 $ par mois", "current": "0 $ (mode mock)" },
-      { "label": "Vitrine", "target": "Un visiteur lance le mode mock en < 5 min, sans clé", "current": "Pas encore de README" }
+      { "label": "Fidélité à la source (note du juge)", "target": "≥ 90 % des réponses jugées fidèles", "current": "Pas encore mesuré (US-2.2)" },
+      { "label": "Démo publique", "target": "Une URL qui marche, sur mobile et ordinateur", "current": "Pas encore en ligne (E3)" },
+      { "label": "Coût total (usage perso + démo)", "target": "< 5 $ par mois", "current": "0 $ (mode mock)" },
+      { "label": "Apprentissage (cycle 2)", "target": "≥ 70 % de bonnes réponses aux questions de vérification ; ≥ 1 parcours Git terminé", "current": "Cycle 2" },
+      { "label": "Usage réel (cycle 2)", "target": "≥ 2 sessions par semaine pendant 4 semaines", "current": "Cycle 2" }
     ]
   },
   "milestones": [
-    { "id": "J0", "name": "Socle", "content": "MVP terminal en mode mock, sources réelles branchées", "horizon": "Fait" },
-    { "id": "J1", "name": "Tuteur fiable", "content": "Claude réel en terminal, réponses sourcées, fiabilité mesurée", "horizon": "Court terme" },
-    { "id": "J2", "name": "Tuteur qui se souvient", "content": "Parcours réels, progression sauvegardée, reprise", "horizon": "Court terme" },
-    { "id": "J3", "name": "Vitrine", "content": "README anglais, interface web Next.js, démo Vercel en mode mock", "horizon": "2 à 4 mois" },
-    { "id": "J4", "name": "Supports visuels", "content": "Frises et fiches générées à partir des parcours", "horizon": "4 à 8 mois" },
-    { "id": "J5", "name": "Révision intelligente", "content": "Révision espacée, progression synchronisée (Supabase)", "horizon": "8 à 18 mois" }
+    { "id": "J0", "name": "Socle", "content": "MVP terminal en mock, sources réelles branchées", "horizon": "Fait" },
+    { "id": "J1", "name": "Fiable et mesuré", "content": "Claude réel (Haiku), jeu de test, juge de fidélité, rapport publié", "horizon": "Cycle 1" },
+    { "id": "J2", "name": "En ligne", "content": "Interface web, démo Vercel en mock puis en réel avec quota, README", "horizon": "Cycle 1" },
+    { "id": "J3", "name": "Se souvient", "content": "Parcours structurés, progression sauvegardée et reprise", "horizon": "Cycle 2" },
+    { "id": "J4", "name": "Révision", "content": "Révision espacée, progression synchronisée (Supabase)", "horizon": "Plus tard" },
+    { "id": "J5", "name": "Partage", "content": "Export de leçon sourcée, exploité par une skill /contenu (HTML, images, scripts vidéo)", "horizon": "Plus tard" }
   ],
   "shortTerm": {
-    "goal": "Fin décembre, je suis un parcours Git de bout en bout avec le vrai Claude. Il cite ses sources, me pose des questions, et reprend là où je m'étais arrêté.",
-    "start": "2026-11-12",
+    "goal": "Cycle 1 — Fin décembre, n'importe qui peut ouvrir un lien et questionner Study Buddy sur Git. Chaque réponse cite sa source officielle, et un rapport de test public prouve sa fiabilité.",
+    "start": "2026-11-13",
     "end": "2026-12-24",
     "successCriteria": [
-      "1 parcours Git terminé en mode Claude réel.",
-      "La progression est sauvegardée en local et reprise à la session suivante.",
-      "Le jeu de test de fiabilité passe (sources citées, aucune hors liste).",
+      "Le vrai tuteur (Haiku) répond en terminal et en ligne, avec ses sources.",
+      "Le jeu de test tourne en une commande et produit un rapport lisible, publié.",
+      "La démo est en ligne (URL publique), d'abord en mock puis en réel avec quota.",
       "Coût total de la période : moins de 5 $.",
-      "README en anglais publié sur GitHub."
+      "README en anglais avec lien de démo, rapport de fiabilité et cockpit."
     ],
-    "outOfScope": ["Interface web", "Formats visuels", "Révision espacée", "Supabase"],
-    "cutRule": "En cas de retard, on coupe d'abord les « Should » (US-1.3, US-2.2, US-2.3, US-4.3), jamais les « Must ».",
+    "outOfScope": ["Parcours avec Claude", "Mémoire de progression", "Révision espacée", "Supabase", "Partage"],
+    "cutRule": "Les Must font environ 11 sessions : c'est serré. En cas de retard, on coupe d'abord les « Should » (US-1.3, US-2.4, US-2.5, US-4.2). Si S4–S5 débordent, la démo reste en mock pour ce cycle.",
     "plan": [
-      { "week": "S1", "theme": "Brancher Claude", "stories": ["US-1.1", "US-1.2"], "outcome": "Première vraie réponse sourcée" },
-      { "week": "S2", "theme": "Maîtriser le coût et la fiabilité", "stories": ["US-1.3", "US-2.1"], "outcome": "Coût affiché, jeu de test qui tourne" },
-      { "week": "S3", "theme": "Améliorer les sources", "stories": ["US-2.2", "US-2.3"], "outcome": "Extraits propres, « je ne sais pas » quand il faut" },
-      { "week": "S4", "theme": "Parcours réels", "stories": ["US-3.1", "US-3.2"], "outcome": "Un parcours Git généré et suivi avec Claude" },
-      { "week": "S5", "theme": "Mémoire", "stories": ["US-4.1", "US-4.2"], "outcome": "Progression sauvegardée et reprise" },
-      { "week": "S6", "theme": "Bilan et vitrine", "stories": ["US-4.3", "US-5.1"], "outcome": "Tableau de progression, README anglais, bilan" }
+      { "week": "S1", "theme": "Brancher Claude", "stories": ["US-1.1", "US-1.2"], "outcome": "Première vraie réponse sourcée, avec Haiku" },
+      { "week": "S2", "theme": "Jeu de test", "stories": ["US-2.1", "US-1.3"], "outcome": "20 questions, contrôles automatiques, coût affiché" },
+      { "week": "S3", "theme": "Juge et rapport", "stories": ["US-2.2", "US-2.3", "US-2.4"], "outcome": "Note de fidélité, rapport publié, extraits propres" },
+      { "week": "S4", "theme": "Web en mock", "stories": ["US-3.1", "US-3.2", "US-3.3"], "outcome": "Interface web déployée sur Vercel" },
+      { "week": "S5", "theme": "Web en réel", "stories": ["US-3.4", "US-2.5"], "outcome": "Vrai tuteur en ligne, quota et plafond" },
+      { "week": "S6", "theme": "Vitrine et bilan", "stories": ["US-4.1", "US-4.2"], "outcome": "README anglais, bilan, préparation du cycle 2" }
     ]
   },
   "definitionOfDone": [
     "`npm run typecheck` passe.",
     "Le comportement est testé en vrai (ou en mock si la clé n'est pas nécessaire).",
+    "Le jeu de test passe toujours (dès qu'il existe).",
     "`CLAUDE.md` est à jour (« Où on en est »).",
     "Le statut de l'US est mis à jour dans ce fichier.",
     "Commit fait."
   ],
   "legend": {
-    "priority": { "Must": "Indispensable à l'objectif court terme", "Should": "Utile, coupable en cas de retard", "Could": "Plus tard" },
+    "priority": { "Must": "Indispensable à l'objectif du cycle", "Should": "Utile, coupable en cas de retard", "Could": "Plus tard" },
     "size": "En sessions de 1 à 2 h",
     "status": ["à faire", "en cours", "fait"]
   },
@@ -92,24 +94,25 @@
         { "id": "US-0.1", "title": "Questions-réponses en mode mock", "story": "En tant que Thomas, je veux poser une question et obtenir une réponse avec sa source, afin de valider le concept sans payer.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-11", "criteria": [] },
         { "id": "US-0.2", "title": "Parcours en mode mock", "story": "En tant que Thomas, je veux lancer /parcours et avancer avec « suivant », afin de tester le mode cours.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-11", "criteria": [] },
         { "id": "US-0.3", "title": "Lire les vraies pages (liste blanche)", "story": "En tant que Thomas, je veux que le tuteur lise de vraies pages, limitées à la liste blanche, afin d'avoir des réponses à jour et sûres.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-12", "criteria": [] },
-        { "id": "US-0.4", "title": "Choisir les sites maths et histoire", "story": "En tant que Thomas, je veux des sources maths et histoire lisibles sans JavaScript, afin que les 4 sujets fonctionnent.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-12", "criteria": [] }
+        { "id": "US-0.4", "title": "Choisir les sites maths et histoire", "story": "En tant que Thomas, je veux des sources maths et histoire lisibles sans JavaScript, afin que les 4 sujets fonctionnent.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-12", "criteria": [] },
+        { "id": "US-0.5", "title": "Vision et cockpit produit", "story": "En tant que Thomas, je veux une vision, un backlog et un cockpit, afin de piloter le projet par petites sessions.", "priority": "Must", "size": 1, "status": "fait", "doneAt": "2026-11-13", "criteria": [] }
       ]
     },
     {
       "id": "E1",
       "title": "Tuteur Claude réel",
-      "goal": "Brancher le vrai modèle, sans mauvaise surprise sur le coût.",
+      "goal": "Brancher le vrai modèle (Haiku), sans mauvaise surprise sur le coût.",
       "milestone": "J1",
       "stories": [
         {
-          "id": "US-1.1", "title": "Configurer la clé API en sécurité",
-          "story": "En tant que Thomas, je veux brancher ma clé API avec une limite de dépense, afin de tester le vrai tuteur sans risque financier.",
+          "id": "US-1.1", "title": "Configurer la clé API et Haiku par défaut",
+          "story": "En tant que Thomas, je veux brancher ma clé API avec une limite de dépense et Haiku par défaut, afin de tester le vrai tuteur pour quelques centimes.",
           "priority": "Must", "size": 1, "status": "à faire",
           "criteria": [
             { "text": "La clé est créée dans la console Anthropic avec une limite de dépense mensuelle basse (fait par Thomas).", "done": false },
             { "text": "La clé est dans `.env`, et `.env` est bien ignoré par git (vérifié).", "done": false },
-            { "text": "`.env.example` liste toutes les variables, sans valeur réelle.", "done": false },
-            { "text": "Le choix du modèle (`CLAUDE_MODEL`) est revu au regard du prix (tarifs vérifiés dans la doc officielle).", "done": false }
+            { "text": "Le modèle par défaut du code devient `claude-haiku-5-5` ; `CLAUDE_MODEL` permet d'en changer.", "done": false },
+            { "text": "`.env.example` est à jour, sans valeur réelle.", "done": false }
           ]
         },
         {
@@ -135,23 +138,43 @@
     },
     {
       "id": "E2",
-      "title": "Fiabilité des sources",
-      "goal": "Prouver que le tuteur ne raconte rien sans source.",
+      "title": "Fiabilité mesurée",
+      "goal": "Prouver, chiffres à l'appui, que le tuteur ne raconte rien sans source.",
       "milestone": "J1",
       "stories": [
         {
-          "id": "US-2.1", "title": "Jeu de test de fiabilité",
-          "story": "En tant que Thomas, je veux un jeu de 10 questions de référence et un script qui les vérifie, afin de mesurer la fiabilité à chaque changement.",
+          "id": "US-2.1", "title": "Jeu de test et contrôles automatiques",
+          "story": "En tant que Thomas, je veux un jeu de 20 questions de référence et une commande qui les vérifie, afin de mesurer la fiabilité à chaque changement.",
           "priority": "Must", "size": 1, "status": "à faire",
           "criteria": [
-            { "text": "10 questions (2 à 3 par sujet), dont 1 hors sujet.", "done": false },
-            { "text": "Le script vérifie : au moins une source citée, toutes dans la liste blanche, aucune page bloquée ou en erreur.", "done": false },
-            { "text": "Un résultat lisible : nombre de questions OK sur 10, et le détail des échecs.", "done": false },
-            { "text": "Il marche aussi en mode mock (gratuit), pour tester la mécanique.", "done": false }
+            { "text": "20 questions : au moins 10 sur Git, 2 ou 3 par autre sujet, dont 2 hors sujet.", "done": false },
+            { "text": "Une commande (`npm run eval`) les pose toutes au tuteur.", "done": false },
+            { "text": "Contrôles automatiques : au moins une source citée, toutes dans la liste blanche, aucune page bloquée ou en erreur.", "done": false },
+            { "text": "Ça marche aussi en mode mock (gratuit), pour tester la mécanique.", "done": false }
           ]
         },
         {
-          "id": "US-2.2", "title": "Extraits propres",
+          "id": "US-2.2", "title": "Juge de fidélité",
+          "story": "En tant que Thomas, je veux qu'un modèle « juge » compare chaque réponse à la page citée, afin de détecter ce que le tuteur aurait inventé.",
+          "priority": "Must", "size": 1, "status": "à faire",
+          "criteria": [
+            { "text": "Pour chaque réponse : une note (fidèle, partielle, infidèle) et une justification courte.", "done": false },
+            { "text": "Le juge tourne avec Haiku par défaut (coût de quelques centimes par passage).", "done": false },
+            { "text": "Thomas relit 5 notes au hasard pour vérifier que le juge est fiable.", "done": false }
+          ]
+        },
+        {
+          "id": "US-2.3", "title": "Rapport de fiabilité publié",
+          "story": "En tant que visiteur du portfolio, je veux lire un rapport de test clair, afin de constater que la fiabilité est mesurée et pas seulement promise.",
+          "priority": "Must", "size": 1, "status": "à faire",
+          "criteria": [
+            { "text": "Le rapport donne : date, modèle, score global, coût du passage, détail des échecs.", "done": false },
+            { "text": "Il est versionné dans `docs/` et lisible sur GitHub.", "done": false },
+            { "text": "Le cockpit et le README y renvoient.", "done": false }
+          ]
+        },
+        {
+          "id": "US-2.4", "title": "Extraits propres",
           "story": "En tant que Thomas, je veux que l'extrait envoyé à Claude commence par le vrai contenu, afin d'avoir de meilleures réponses pour moins de tokens.",
           "priority": "Should", "size": 1, "status": "à faire",
           "criteria": [
@@ -160,16 +183,22 @@
           ]
         },
         {
-          "id": "US-2.3", "title": "Savoir dire « je ne sais pas »",
+          "id": "US-2.5", "title": "Savoir dire « je ne sais pas »",
           "story": "En tant que Thomas, je veux que le tuteur refuse de répondre sans source, afin de ne jamais apprendre quelque chose de faux.",
           "priority": "Should", "size": 1, "status": "à faire",
           "criteria": [
             { "text": "Une question hors des sujets donne un refus poli et la liste des sujets.", "done": false },
-            { "text": "Si aucune page ne couvre la question, il le dit au lieu d'inventer.", "done": false }
+            { "text": "Si aucune page ne couvre la question, il le dit au lieu d'inventer.", "done": false },
+            { "text": "Les 2 questions hors sujet du jeu de test passent.", "done": false }
           ]
         },
         {
-          "id": "US-2.4", "title": "Lire Wikipédia par son API officielle",
+          "id": "US-2.6", "title": "Comparer les modèles",
+          "story": "En tant que Thomas, je veux passer le jeu de test sur Haiku, Sonnet et Opus, afin de décider avec des chiffres si monter en gamme vaut son coût.",
+          "priority": "Could", "size": 1, "status": "à faire", "criteria": []
+        },
+        {
+          "id": "US-2.7", "title": "Lire Wikipédia par son API officielle",
           "story": "En tant que Thomas, je veux lire Wikipédia via son API plutôt que sa page HTML, afin d'avoir un texte plus propre et de respecter ses conditions d'usage.",
           "priority": "Could", "size": 1, "status": "à faire", "criteria": []
         }
@@ -177,132 +206,122 @@
     },
     {
       "id": "E3",
-      "title": "Parcours structurés",
-      "goal": "Passer du questions-réponses à un vrai cours.",
+      "title": "Démo en ligne",
+      "goal": "Qu'un visiteur puisse essayer le tuteur depuis un simple lien.",
       "milestone": "J2",
       "stories": [
         {
-          "id": "US-3.1", "title": "Générer un plan de parcours",
-          "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
+          "id": "US-3.1", "title": "Architecture terminal + web",
+          "story": "En tant que développeur, je veux que le terminal et le web partagent le même moteur, afin de ne pas maintenir deux tuteurs.",
           "priority": "Must", "size": 1, "status": "à faire",
           "criteria": [
-            { "text": "Le plan contient environ 5 leçons, progressives, chacune avec sa source.", "done": false },
-            { "text": "Le mode mock garde son plan fictif actuel.", "done": false }
+            { "text": "Le découpage est proposé par l'agent `architecte` et validé par Thomas avant de coder.", "done": false },
+            { "text": "Le terminal (`npm start`) fonctionne toujours, en mock comme en réel.", "done": false },
+            { "text": "Le jeu de test passe toujours.", "done": false }
           ]
         },
         {
-          "id": "US-3.2", "title": "Suivre une leçon avec vérification",
-          "story": "En tant que Thomas, je veux une explication courte puis une question de vérification, afin de m'assurer que j'ai compris avant de continuer.",
+          "id": "US-3.2", "title": "Interface web de questions",
+          "story": "En tant que visiteur, je veux poser une question dans une page web et voir la réponse avec ses sources, afin d'essayer le tuteur sans rien installer.",
           "priority": "Must", "size": 2, "status": "à faire",
           "criteria": [
-            { "text": "Chaque leçon = explication courte + source + 1 question.", "done": false },
-            { "text": "Ma réponse est corrigée, avec une explication si elle est fausse.", "done": false },
-            { "text": "« suivant » passe à la leçon d'après.", "done": false }
+            { "text": "Un champ de question, la réponse, et les sources en liens cliquables.", "done": false },
+            { "text": "La page marche sur mobile et sur ordinateur, en thème clair et sombre.", "done": false },
+            { "text": "Un bandeau indique clairement le mode (démo mock ou vrai tuteur).", "done": false }
           ]
         },
         {
-          "id": "US-3.3", "title": "Réexpliquer autrement en cas d'erreur",
-          "story": "En tant que Thomas, je veux qu'en cas d'erreur le tuteur réexplique avec un autre angle, afin de ne pas rester bloqué.",
-          "priority": "Could", "size": 1, "status": "à faire", "criteria": []
+          "id": "US-3.3", "title": "Déploiement Vercel en mock",
+          "story": "En tant que recruteur, je veux ouvrir la démo depuis un lien, afin de voir le projet en 10 secondes.",
+          "priority": "Must", "size": 1, "status": "à faire",
+          "criteria": [
+            { "text": "L'app est en ligne sur une URL publique gratuite (Vercel).", "done": false },
+            { "text": "Un push sur `main` met à jour la démo sans action manuelle.", "done": false }
+          ]
+        },
+        {
+          "id": "US-3.4", "title": "Vrai tuteur en ligne, avec quota",
+          "story": "En tant que visiteur, je veux questionner le vrai tuteur en ligne, afin de juger sa qualité réelle, sans que ça coûte cher à Thomas.",
+          "priority": "Must", "size": 1, "status": "à faire",
+          "criteria": [
+            { "text": "La clé API reste côté serveur (variable d'environnement Vercel), jamais dans le navigateur.", "done": false },
+            { "text": "Un quota quotidien (ex. 20 questions par jour) ; au-delà, un message clair et un repli sur le mode démo.", "done": false },
+            { "text": "Le coût d'une semaine de démo est vérifié dans la console et reste dans le budget.", "done": false }
+          ]
         }
       ]
     },
     {
       "id": "E4",
-      "title": "Mémoire de progression",
-      "goal": "Ne jamais recommencer de zéro.",
+      "title": "Vitrine portfolio",
+      "goal": "Rendre le projet compréhensible en 2 minutes.",
       "milestone": "J2",
       "stories": [
         {
-          "id": "US-4.1", "title": "Sauvegarder la progression en local",
-          "story": "En tant que Thomas, je veux que ma progression soit enregistrée après chaque leçon, afin de ne rien perdre en quittant.",
+          "id": "US-4.1", "title": "README en anglais",
+          "story": "En tant que visiteur du portfolio, je veux comprendre le projet et l'essayer, afin de juger le travail en quelques minutes.",
           "priority": "Must", "size": 1, "status": "à faire",
           "criteria": [
-            { "text": "Un fichier local (JSON) contient : parcours, leçon en cours, réponses justes ou fausses.", "done": false },
-            { "text": "Ce fichier est ignoré par git (données personnelles).", "done": false }
+            { "text": "Pitch, lien de démo, capture ou GIF, stack, architecture en un schéma.", "done": false },
+            { "text": "Le score du rapport de fiabilité et un lien vers le rapport.", "done": false },
+            { "text": "Lancement en local en mode mock en moins de 5 min, sans clé.", "done": false },
+            { "text": "Décision prise sur la visibilité du dépôt (public ou privé).", "done": false }
           ]
         },
         {
-          "id": "US-4.2", "title": "Reprendre là où je m'étais arrêté",
-          "story": "En tant que Thomas, je veux qu'au lancement le tuteur me propose de reprendre mon parcours, afin de repartir en 10 secondes.",
-          "priority": "Must", "size": 1, "status": "à faire",
+          "id": "US-4.2", "title": "Cockpit public",
+          "story": "En tant que recruteur, je veux voir la vision et le backlog du projet, afin de constater la démarche produit.",
+          "priority": "Should", "size": 1, "status": "à faire",
           "criteria": [
-            { "text": "Au démarrage : « Tu en étais à la leçon 3 du parcours Git. On continue ? »", "done": false },
-            { "text": "Je peux refuser et poser une autre question.", "done": false }
+            { "text": "Le cockpit est accessible en ligne et relié depuis le README.", "done": false }
           ]
-        },
-        {
-          "id": "US-4.3", "title": "Voir ma progression",
-          "story": "En tant que Thomas, je veux une commande /progres, afin de voir mes parcours, mes leçons faites et mon taux de réussite.",
-          "priority": "Should", "size": 1, "status": "à faire", "criteria": []
-        },
-        {
-          "id": "US-4.4", "title": "Révision espacée",
-          "story": "En tant que Thomas, je veux qu'on me repose les questions ratées quelques jours plus tard, afin de retenir dans la durée.",
-          "priority": "Could", "size": 2, "status": "à faire", "milestone": "J5", "criteria": []
-        },
-        {
-          "id": "US-4.5", "title": "Progression synchronisée (Supabase)",
-          "story": "En tant que Thomas, je veux retrouver ma progression sur le web comme en terminal, afin d'apprendre depuis n'importe où.",
-          "priority": "Could", "size": 2, "status": "à faire", "milestone": "J5", "criteria": []
         }
       ]
     },
     {
       "id": "E5",
-      "title": "Vitrine portfolio",
-      "goal": "Rendre le projet montrable.",
+      "title": "Parcours structurés",
+      "goal": "Passer du questions-réponses à un vrai cours (cycle 2).",
       "milestone": "J3",
       "stories": [
-        {
-          "id": "US-5.1", "title": "README en anglais",
-          "story": "En tant que visiteur du portfolio, je veux comprendre le projet et le lancer en local, afin de juger le travail en quelques minutes.",
-          "priority": "Must", "size": 1, "status": "à faire", "milestone": "J2",
-          "criteria": [
-            { "text": "Pitch, capture ou GIF du terminal, stack, architecture en un schéma.", "done": false },
-            { "text": "Lancement en mode mock en moins de 5 min, sans clé.", "done": false },
-            { "text": "Un lien vers la vision et le cockpit.", "done": false }
-          ]
-        },
-        {
-          "id": "US-5.2", "title": "Interface web",
-          "story": "En tant que Thomas, je veux utiliser le tuteur dans le navigateur, afin d'avoir un confort de lecture et une démo visuelle.",
-          "priority": "Could", "size": 2, "status": "à faire", "criteria": []
-        },
-        {
-          "id": "US-5.3", "title": "Démo en ligne sur Vercel",
-          "story": "En tant que visiteur, je veux essayer le tuteur en ligne, afin de le voir sans rien installer.",
-          "priority": "Could", "size": 1, "status": "à faire",
-          "criteria": [
-            { "text": "La démo publique tourne en mode mock (aucun coût d'API pour les visiteurs).", "done": false }
-          ]
-        }
+        { "id": "US-5.1", "title": "Générer un plan de parcours", "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.", "priority": "Must", "size": 1, "status": "à faire", "criteria": [] },
+        { "id": "US-5.2", "title": "Suivre une leçon avec vérification", "story": "En tant que Thomas, je veux une explication courte puis une question de vérification, afin de m'assurer que j'ai compris avant de continuer.", "priority": "Must", "size": 2, "status": "à faire", "criteria": [] },
+        { "id": "US-5.3", "title": "Réexpliquer autrement en cas d'erreur", "story": "En tant que Thomas, je veux qu'en cas d'erreur le tuteur réexplique avec un autre angle, afin de ne pas rester bloqué.", "priority": "Could", "size": 1, "status": "à faire", "criteria": [] }
       ]
     },
     {
       "id": "E6",
-      "title": "Supports visuels",
-      "goal": "Transformer un parcours en contenu partageable.",
-      "milestone": "J4",
+      "title": "Mémoire de progression",
+      "goal": "Ne jamais recommencer de zéro (cycle 2 puis plus tard).",
+      "milestone": "J3",
       "stories": [
-        {
-          "id": "US-6.1", "title": "Frise chronologique",
-          "story": "En tant que Thomas, je veux générer une frise à partir d'un parcours d'histoire, afin de visualiser et de partager les grandes dates.",
-          "priority": "Could", "size": 2, "status": "à faire", "criteria": []
-        },
-        {
-          "id": "US-6.2", "title": "Fiche récap d'une leçon",
-          "story": "En tant que Thomas, je veux une fiche récap au format vertical (réseaux sociaux), avec sa source, afin de réviser et de publier.",
-          "priority": "Could", "size": 2, "status": "à faire", "criteria": []
-        }
+        { "id": "US-6.1", "title": "Sauvegarder la progression en local", "story": "En tant que Thomas, je veux que ma progression soit enregistrée après chaque leçon, afin de ne rien perdre en quittant.", "priority": "Must", "size": 1, "status": "à faire", "criteria": [] },
+        { "id": "US-6.2", "title": "Reprendre là où je m'étais arrêté", "story": "En tant que Thomas, je veux qu'au lancement le tuteur me propose de reprendre mon parcours, afin de repartir en 10 secondes.", "priority": "Must", "size": 1, "status": "à faire", "criteria": [] },
+        { "id": "US-6.3", "title": "Voir ma progression", "story": "En tant que Thomas, je veux une commande /progres, afin de voir mes parcours, mes leçons faites et mon taux de réussite.", "priority": "Should", "size": 1, "status": "à faire", "criteria": [] },
+        { "id": "US-6.4", "title": "Révision espacée", "story": "En tant que Thomas, je veux qu'on me repose les questions ratées quelques jours plus tard, afin de retenir dans la durée.", "priority": "Could", "size": 2, "status": "à faire", "milestone": "J4", "criteria": [] },
+        { "id": "US-6.5", "title": "Progression synchronisée (Supabase)", "story": "En tant que Thomas, je veux retrouver ma progression sur le web comme en terminal, afin d'apprendre depuis n'importe où.", "priority": "Could", "size": 2, "status": "à faire", "milestone": "J4", "criteria": [] }
+      ]
+    },
+    {
+      "id": "E7",
+      "title": "Partage",
+      "goal": "Transformer une leçon en matière première sourcée pour des contenus partageables.",
+      "milestone": "J5",
+      "stories": [
+        { "id": "US-7.1", "title": "Exporter une leçon en données sourcées", "story": "En tant que Thomas, je veux exporter une leçon (faits clés, dates, sources) dans un fichier structuré, afin de la réutiliser pour créer du contenu.", "priority": "Could", "size": 1, "status": "à faire", "criteria": [] },
+        { "id": "US-7.2", "title": "Skill /contenu (hors de ce dépôt)", "story": "En tant que Thomas, je veux une skill Claude Code qui transforme cet export en page HTML, image ou script vidéo, afin de publier sur les réseaux pour tous mes projets.", "priority": "Could", "size": 2, "status": "à faire", "criteria": [] }
       ]
     }
   ],
   "risks": [
-    { "topic": "Coût", "risk": "Le modèle par défaut est le plus cher de la gamme.", "response": "Limite de dépense et choix du modèle à revoir en US-1.1." },
-    { "topic": "Sites", "risk": "Un site peut ajouter une protection anti-robot ou changer d'URL.", "response": "Le jeu de test (US-2.1) le détecte tout de suite." },
-    { "topic": "Wikipédia", "risk": "Ce n'est pas un site « officiel ».", "response": "Décision assumée (voir CLAUDE.md) ; passer par l'API (US-2.4)." },
-    { "topic": "Dépôt", "risk": "Le dépôt est privé, alors qu'un portfolio se montre.", "response": "À trancher avant US-5.1 : rendre le dépôt public ?", "open": true },
+    { "topic": "Web", "risk": "Next.js est nouveau, et le terminal et le web doivent partager le même moteur.", "response": "Découpage validé par l'agent architecte avant S4 (US-3.1)." },
+    { "topic": "Démo réelle", "risk": "Une URL publique peut être abusée et coûter cher.", "response": "Quota quotidien, limite de dépense dans la console, Haiku." },
+    { "topic": "Qualité", "risk": "Haiku peut être moins bon sur les questions difficiles.", "response": "Le jeu de test le mesure ; montée en gamme si le gain le justifie (US-2.6)." },
+    { "topic": "Juge", "risk": "Un modèle qui note un autre modèle peut se tromper.", "response": "Contrôles automatiques d'abord ; relecture manuelle d'un échantillon." },
+    { "topic": "Charge", "risk": "Les Must du cycle 1 font environ 11 sessions : c'est serré.", "response": "Couper les Should ; à défaut, démo en mock seulement pour ce cycle." },
+    { "topic": "Sites", "risk": "Un site peut ajouter une protection anti-robot ou changer d'URL.", "response": "Le jeu de test le détecte tout de suite." },
+    { "topic": "Wikipédia", "risk": "Ce n'est pas un site « officiel ».", "response": "Décision assumée (voir CLAUDE.md) ; passer par l'API (US-2.7)." },
+    { "topic": "Dépôt", "risk": "Le dépôt est privé, alors qu'un portfolio se montre.", "response": "À trancher avant le README (US-4.1) : rendre le dépôt public ?", "open": true },
     { "topic": "Données perso", "risk": "La progression révèle ce que j'apprends.", "response": "Fichier local ignoré par git ; aucun envoi externe sans accord." }
   ]
 }

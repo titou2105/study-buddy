@@ -276,8 +276,10 @@ function pct(done, total) {
 function bar(done, total) {
   return `<div class="bar" role="img" aria-label="${done} sur ${total} faites"><span style="width:${pct(done, total)}%"></span></div>`;
 }
+/** Accorde au pluriel, sauf les sigles en majuscules (US, EPIC), invariables en français. */
 function plural(n, word) {
-  return `${n} ${word}${n > 1 ? "s" : ""}`;
+  const invariable = word === word.toUpperCase();
+  return `${n} ${word}${n > 1 && !invariable ? "s" : ""}`;
 }
 const storage = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
