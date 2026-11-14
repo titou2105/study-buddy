@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-11-13",
+    "updatedAt": "2026-11-14",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -277,6 +277,21 @@
       "size": "S",
       "status": "todo",
       "note": "Could : plus tard, si le temps le permet."
+    },
+    {
+      "id": "US-2.8",
+      "epic": "E2",
+      "title": "Premiers tests unitaires",
+      "size": "S",
+      "status": "todo",
+      "tech": true,
+      "story": "En tant que porteur du projet, je veux des tests automatiques sur la logique qui ne dépend pas du modèle, afin de détecter une régression à chaque push.",
+      "criteria": [
+        "Un script `npm test` existe et il est ajouté à `npm run check` (donc lancé par la CI).",
+        "La liste blanche des sources est testée : une URL hors liste est refusée.",
+        "Le tuteur mock et la source mock sont testés : une réponse cite toujours sa source."
+      ],
+      "note": "Ajoutée le 2026-11-14 par l'harmonisation des vérifications (le projet n'a aucun test). Complète le jeu de test de fiabilité de cet EPIC, sans le remplacer. Priorité à trancher."
     },
     {
       "id": "US-3.1",
