@@ -2,7 +2,16 @@ import { isAllowedUrl } from "../config/subjects.js";
 import type { DocPage, SourceProvider } from "./types.js";
 
 /** Taille max de l'extrait renvoyé à l'IA : assez pour expliquer, trop peu pour recopier. */
-const MAX_EXCERPT_CHARS = 6000;
+export const MAX_EXCERPT_CHARS = 6000;
+
+/**
+ * Une balise HTML entière, y compris quand ses attributs contiennent des « > » entre guillemets
+ * (Wikipédia range du HTML dans ses attributs `data-mw` : un simple `<[^>]+>` couperait trop tôt).
+ */
+const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+
+/** Blocs qui ne sont jamais du contenu : scripts, menus, en-têtes, formulaires… */
+const NOISE_BLOCKS = /<(script|style|nav|header|footer|aside|form|button|svg|noscript)\b[\s\S]*?<\/\1>/gi;
 
 export class RealSourceProvider implements SourceProvider {
   async fetchPage(url: string): Promise<DocPage> {
@@ -27,7 +36,7 @@ export class RealSourceProvider implements SourceProvider {
     return {
       url: response.url,
       title: extractTitle(html) ?? url,
-      excerpt: htmlToText(html).slice(0, MAX_EXCERPT_CHARS),
+      excerpt: htmlToExcerpt(html),
     };
   }
 }
@@ -36,15 +45,37 @@ export class RealSourceProvider implements SourceProvider {
 function extractTitle(html: string): string | undefined {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (!match) return undefined;
-  const title = decodeEntities(match[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  const title = decodeEntities(match[1].replace(TAG, " ")).replace(/\s+/g, " ").trim();
   return title || undefined;
+}
+
+/** Extrait envoyé à l'IA : le texte du contenu principal, plafonné à MAX_EXCERPT_CHARS. */
+export function htmlToExcerpt(html: string): string {
+  return htmlToText(mainContent(html)).slice(0, MAX_EXCERPT_CHARS);
+}
+
+/**
+ * Garde seulement le contenu principal, pour écarter les menus et sommaires qui le précèdent :
+ * - la zone <main>…</main> quand la page en a une (Wikipédia, Lumni, AWS) ;
+ * - sinon, tout ce qui suit l'élément id="main" (le livre Git, dont le sommaire est avant) ;
+ * - sinon, toute la page.
+ */
+function mainContent(html: string): string {
+  const mainTag = html.search(/<main\b/i);
+  if (mainTag !== -1) {
+    const end = html.toLowerCase().lastIndexOf("</main>");
+    return end > mainTag ? html.slice(mainTag, end) : html.slice(mainTag);
+  }
+  const mainId = html.search(/<[a-z]+\b[^>]*\bid=["']main["']/i);
+  return mainId !== -1 ? html.slice(mainId) : html;
 }
 
 /** Conversion HTML -> texte volontairement simple (pas besoin d'une librairie pour la v0). */
 function htmlToText(html: string): string {
   const withoutNoise = html
-    .replace(/<(script|style|nav|header|footer|svg|noscript)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ");
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(NOISE_BLOCKS, " ")
+    .replace(TAG, " ");
   return decodeEntities(withoutNoise).replace(/\s+/g, " ").trim();
 }
 

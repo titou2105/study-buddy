@@ -242,7 +242,8 @@
         "La taille maximale de 6000 caractères est conservée."
       ],
       "size": "S",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-11-15",
       "note": "Should : coupable en cas de retard (règle de coupe du cycle)."
     },
     {
