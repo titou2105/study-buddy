@@ -8,7 +8,22 @@ import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 /** Garde-fou : nombre max d'allers-retours outil <-> IA pour une seule réponse. */
 const MAX_TOOL_ROUNDS = 8;
 
-/** Modèles qui acceptent le repli automatique côté serveur en cas de refus. */
+/** Modèle par défaut : Haiku, quasi gratuit (décision du 2026-11-13, vision v2). */
+export const DEFAULT_MODEL = "claude-haiku-5-5";
+
+/**
+ * Choisit le modèle à partir de CLAUDE_MODEL.
+ * Une valeur vide (`CLAUDE_MODEL=` dans .env) compte comme « non renseignée ».
+ */
+export function resolveModel(fromEnv: string | undefined): string {
+  const trimmed = fromEnv?.trim();
+  return trimmed ? trimmed : DEFAULT_MODEL;
+}
+
+/**
+ * Modèles qui acceptent le repli automatique côté serveur en cas de refus.
+ * Haiku 5.5 n'en fait pas partie : sur lui, un refus s'arrête simplement.
+ */
 const MODELS_WITH_FALLBACK = new Set([
   "claude-opus-5-5",
   "claude-opus-5",
@@ -56,7 +71,7 @@ Mode parcours (quand on te le demande) :
 
 export class ClaudeTutor implements Tutor {
   private readonly client = new Anthropic();
-  private readonly model = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
+  private readonly model = resolveModel(process.env.CLAUDE_MODEL);
   private readonly messages: Beta.BetaMessageParam[] = [];
 
   constructor(private readonly sources: SourceProvider) {}

@@ -5,13 +5,13 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Stack
 - Node 24 + TypeScript (exécuté avec `tsx`)
-- SDK API Claude `@anthropic-ai/sdk` (Messages API + outil maison), modèle par défaut `claude-opus-5-5` dans le code, à passer à `claude-haiku-5-5` (décision du 2026-11-13, US-1.1)
+- SDK API Claude `@anthropic-ai/sdk` (Messages API + outil maison), modèle par défaut `claude-haiku-5-5` (décision du 2026-11-13), modifiable par `CLAUDE_MODEL`
 - `dotenv` pour les variables d'environnement
 
 ## Commandes
 - Tout vérifier : `npm run check` (types + lint + tests ; lancé aussi par la CI GitHub à chaque push)
 - Lancer : `npm start`
-- Vérifier les types : `npm run typecheck` · Linter : `npm run lint`
+- Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
 
 ## Structure
@@ -35,7 +35,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-11-12 : `SOURCE_PROVIDER=real` testé. Git (git-scm.com) et AWS (docs.aws.amazon.com) OK, liste blanche OK. Corrigés : plantage de readline quand l'entrée se ferme pendant une requête, titre manquant sur les pages sans `<title>` (repli sur `<h1>`). Sites maths/histoire choisis et testés : les 4 sujets passent en `SOURCE_PROVIDER=real`. Décodage des entités HTML (accents, `&#039;`) ajouté. Reste un peu de bruit dans les extraits Wikipédia (balises `[[Fichier:…]]`), sans gravité. 2026-11-13 : vision v2 (`docs/VISION.md`) et backlog v2 (`docs/cockpit/backlog.json`, cockpit `npm run cockpit`). Cycle 1 (→ 24/12) = « fiable + en ligne » : Claude réel en Haiku, jeu de test + juge + rapport, démo web Vercel mock puis réelle avec quota, README. Parcours et mémoire au cycle 2. Prochaine étape : US-1.1 (Thomas crée la clé API avec limite de dépense, puis on passe le code en Haiku), puis US-1.2. 2026-11-13 (suite) : cockpit migré au format commun du harnais (`docs/product.md` + `backlog.json` v1 + `index.html` généré) ; `VISION.md` et `npm run cockpit` supprimés. Prochaine étape inchangée : US-1.1. À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide (US-6.4/6.5 restent dans E6 avec une note).
+2026-11-12 : `SOURCE_PROVIDER=real` testé. Git (git-scm.com) et AWS (docs.aws.amazon.com) OK, liste blanche OK. Corrigés : plantage de readline quand l'entrée se ferme pendant une requête, titre manquant sur les pages sans `<title>` (repli sur `<h1>`). Sites maths/histoire choisis et testés : les 4 sujets passent en `SOURCE_PROVIDER=real`. Décodage des entités HTML (accents, `&#039;`) ajouté. Reste un peu de bruit dans les extraits Wikipédia (balises `[[Fichier:…]]`), sans gravité. 2026-11-13 : vision v2 (`docs/VISION.md`) et backlog v2 (`docs/cockpit/backlog.json`, cockpit `npm run cockpit`). Cycle 1 (→ 24/12) = « fiable + en ligne » : Claude réel en Haiku, jeu de test + juge + rapport, démo web Vercel mock puis réelle avec quota, README. Parcours et mémoire au cycle 2. Prochaine étape : US-1.1 (Thomas crée la clé API avec limite de dépense, puis on passe le code en Haiku), puis US-1.2. 2026-11-13 (suite) : cockpit migré au format commun du harnais (`docs/product.md` + `backlog.json` v1 + `index.html` généré) ; `VISION.md` et `npm run cockpit` supprimés. Prochaine étape inchangée : US-1.1. À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide (US-6.4/6.5 restent dans E6 avec une note). 2026-11-15 : US-1.1 partie code faite (Haiku par défaut, `CLAUDE_MODEL` vide géré), en attente de la clé API ; US-2.8 faite (22 tests, `npm test` dans `check` donc dans la CI). Prochaine étape : Thomas crée la clé (avant ~fin novembre pour tenir M1 au 03/12), sinon on avance sans clé sur US-2.4 / US-2.7.
 
 ## Décisions
 - 2026-11-11 : SDK API Claude plutôt que l'Agent SDK, pour garder le contrôle des domaines lisibles et simplifier le mode mock.
@@ -47,6 +47,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - 2026-11-13 (vision v2) : modèle par défaut **Haiku 5.5** (coût quasi nul ; montée en gamme seulement si peu coûteuse et justifiée par le jeu de test). Nouveau pilier **Mesuré** (jeu de test, juge de fidélité, rapport public). Cycle 1 = fiable + en ligne (démo Vercel mock puis réelle avec quota) ; parcours et mémoire au cycle 2. Focus **Git en profondeur**, les autres sujets prouvent la généricité. « Visuel » sort des piliers : jalon J5 « Partage » = export de leçon sourcée + skill personnelle `/contenu` hors de ce dépôt.
 - 2026-11-13 : migration vers le format cockpit commun du harnais (skill `/cockpit`) : `docs/product.md` = vision en texte, `docs/cockpit/backlog.json` v1 = jalons, EPIC, US, décisions, risques, `index.html` généré par `build.mjs` (s'ouvre sans serveur). Remplace `VISION.md` et `scripts/cockpit.ts`. Jalons J0…J5 renommés M0…M5 (mêmes numéros), tailles 1/2 sessions → S/M. Les décisions produit sont aussi dans `backlog.json` (D1…D8).
 
+- 2026-11-15 — Tests avec le testeur intégré de Node (`node:test` via `tsx --test`) plutôt que Vitest/Jest : zéro dépendance en plus, suffisant pour de la logique pure.
 - 2026-11-14 — TypeScript ramené de 7 à 5.9 et ESLint ajouté (`npm run lint`, `npm run check`). Pourquoi : `typescript-eslint` ne supporte pas encore TypeScript 7, et les autres projets sont en 5.x ; on remontera quand le lint suivra.
 
 ## Feuille de route

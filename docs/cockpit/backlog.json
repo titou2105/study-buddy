@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-11-14",
+    "updatedAt": "2026-11-15",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -163,7 +163,8 @@
         "`.env.example` est à jour, sans valeur réelle."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "in_progress",
+      "note": "2026-11-15 : partie code faite (Haiku par défaut, CLAUDE_MODEL vide géré, .env ignoré vérifié, .env.example à jour). Reste : la clé API avec limite de dépense, à créer par Thomas avant US-1.2."
     },
     {
       "id": "US-1.2",
@@ -283,7 +284,8 @@
       "epic": "E2",
       "title": "Premiers tests unitaires",
       "size": "S",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-11-15",
       "tech": true,
       "story": "En tant que porteur du projet, je veux des tests automatiques sur la logique qui ne dépend pas du modèle, afin de détecter une régression à chaque push.",
       "criteria": [
