@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-11-23",
+    "updatedAt": "2026-11-26",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -204,7 +204,8 @@
         "Ça marche aussi en mode mock (gratuit), pour tester la mécanique."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-11-26"
     },
     {
       "id": "US-2.2",

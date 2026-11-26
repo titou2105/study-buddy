@@ -10,7 +10,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Commandes
 - Tout vérifier : `npm run check` (types + lint + tests ; lancé aussi par la CI GitHub à chaque push)
-- Lancer : `npm start`
+- Lancer : `npm start` · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app)
 - Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
 
@@ -36,8 +36,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-26 — US-2.7 faite (Wikipédia lu par son API officielle, 37 tests), PR #3 ; CLAUDE.md allégé (PR #2 fusionnée).
-Prochaine étape : US-2.1 (jeu de test, Must de M1, faisable en mock) ; US-1.1 dès que la clé API existe, puis US-1.2.
+2026-11-26 — US-2.1 faite (jeu de 20 questions + `npm run eval`, 20/20 en mock et sur vraies sources, 50 tests), PR à ouvrir.
+Prochaine étape : US-1.1 dès que la clé API existe, puis US-1.2 et US-2.2 (juge, demande la clé).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions

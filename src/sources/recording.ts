@@ -1,0 +1,38 @@
+import { isAllowedUrl } from "../config/subjects.js";
+import type { DocPage, SourceProvider } from "./types.js";
+
+/** Une lecture de page notée par le mouchard. */
+export interface FetchRecord {
+  /** URL demandée par le tuteur. */
+  requestedUrl: string;
+  /** URL de la page obtenue (peut différer après une redirection), si la lecture a réussi. */
+  pageUrl?: string;
+  /** `ok` : page lue ; `bloquée` : hors liste blanche ; `erreur` : page introuvable, réseau… */
+  status: "ok" | "bloquée" | "erreur";
+  error?: string;
+}
+
+/**
+ * « Mouchard » : entoure une vraie source et note chaque page demandée, sans rien changer au reste.
+ * Sert au jeu de test (US-2.1) à vérifier ce que le tuteur a réellement lu.
+ */
+export class RecordingSourceProvider implements SourceProvider {
+  readonly records: FetchRecord[] = [];
+
+  constructor(private readonly inner: SourceProvider) {}
+
+  async fetchPage(url: string): Promise<DocPage> {
+    try {
+      const page = await this.inner.fetchPage(url);
+      this.records.push({ requestedUrl: url, pageUrl: page.url, status: "ok" });
+      return page;
+    } catch (err) {
+      this.records.push({
+        requestedUrl: url,
+        status: isAllowedUrl(url) ? "erreur" : "bloquée",
+        error: err instanceof Error ? err.message : String(err),
+      });
+      throw err; // le tuteur doit voir l'erreur, comme sans mouchard
+    }
+  }
+}
