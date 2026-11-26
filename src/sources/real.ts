@@ -1,8 +1,15 @@
 import { isAllowedUrl } from "../config/subjects.js";
 import type { DocPage, SourceProvider } from "./types.js";
+import { type FetchFn, fetchWikipediaArticle, wikipediaArticleTitle } from "./wikipedia.js";
 
 /** Taille max de l'extrait renvoyé à l'IA : assez pour expliquer, trop peu pour recopier. */
 export const MAX_EXCERPT_CHARS = 6000;
+
+/**
+ * Identité du robot auprès des sites. Wikimedia demande un moyen de contact :
+ * on mettra l'URL du dépôt quand il sera public (décision D1).
+ */
+export const USER_AGENT = "study-buddy/0.1 (learning project)";
 
 /**
  * Une balise HTML entière, y compris quand ses attributs contiennent des « > » entre guillemets
@@ -14,13 +21,25 @@ const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const NOISE_BLOCKS = /<(script|style|nav|header|footer|aside|form|button|svg|noscript)\b[\s\S]*?<\/\1>/gi;
 
 export class RealSourceProvider implements SourceProvider {
+  /** `fetchFn` : le vrai `fetch` par défaut ; les tests en passent un faux pour ne pas toucher au réseau. */
+  constructor(private readonly fetchFn: FetchFn = fetch) {}
+
   async fetchPage(url: string): Promise<DocPage> {
     if (!isAllowedUrl(url)) {
       throw new Error(`URL refusée (hors liste blanche ou pas en https) : ${url}`);
     }
 
-    const response = await fetch(url, {
-      headers: { "User-Agent": "study-buddy/0.1 (learning tool)" },
+    // Les articles Wikipédia passent par l'API officielle ; tous les autres sites, par leur page HTML.
+    if (wikipediaArticleTitle(url)) {
+      return fetchWikipediaArticle(url, {
+        userAgent: USER_AGENT,
+        maxChars: MAX_EXCERPT_CHARS,
+        fetchFn: this.fetchFn,
+      });
+    }
+
+    const response = await this.fetchFn(url, {
+      headers: { "User-Agent": USER_AGENT },
       signal: AbortSignal.timeout(15_000),
     });
 

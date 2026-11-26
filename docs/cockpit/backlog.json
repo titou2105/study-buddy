@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-11-15",
+    "updatedAt": "2026-11-23",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -275,9 +275,16 @@
       "epic": "E2",
       "title": "Lire Wikipédia par son API officielle",
       "story": "En tant que Thomas, je veux lire Wikipédia via son API plutôt que sa page HTML, afin d'avoir un texte plus propre et de respecter ses conditions d'usage.",
-      "criteria": [],
+      "criteria": [
+        "Pour une URL d'article `fr.wikipedia.org/wiki/<Titre>`, le texte vient de l'API officielle (texte brut), plus de la page HTML ; la source citée reste l'URL lisible de l'article.",
+        "Les autres sites (git-scm, Lumni, AWS, histoire-image) gardent la lecture HTML actuelle.",
+        "Politique d'usage Wikimedia respectée : User-Agent identifiable avec un moyen de contact, un seul appel par page.",
+        "L'extrait reste plafonné à 6000 caractères, sans bruit, avec le bon titre d'article.",
+        "Une page inexistante donne une erreur claire."
+      ],
       "size": "S",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-11-23",
       "note": "Could : plus tard, si le temps le permet."
     },
     {

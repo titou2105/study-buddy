@@ -36,9 +36,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-15 — Les 4 sujets passent en `SOURCE_PROVIDER=real`. US-1.1 partie code faite (Haiku par défaut), US-2.8 (tests dans `check`) et US-2.4 (extraits propres, 28 tests) faites.
-Prochaine étape : finir US-1.1 dès que la clé API existe, puis US-1.2 ; sans clé, US-2.7 (écrire ses critères d'abord) ou E3 en mock.
-Blocages : Thomas crée la clé API avec limite de dépense (avant ~fin novembre pour tenir M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
+2026-11-26 — US-2.7 faite (Wikipédia lu par son API officielle, 37 tests), PR #3 ; CLAUDE.md allégé (PR #2 fusionnée).
+Prochaine étape : US-2.1 (jeu de test, Must de M1, faisable en mock) ; US-1.1 dès que la clé API existe, puis US-1.2.
+Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
