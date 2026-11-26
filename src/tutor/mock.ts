@@ -1,6 +1,7 @@
-import { guessSubject, SUBJECTS } from "../config/subjects.js";
+import { guessSubject, subjectsList } from "../config/subjects.js";
 import { MOCK_PATHS } from "../mocks/pages.js";
 import type { SourceProvider } from "../sources/types.js";
+import { noSourceMessage } from "./guard.js";
 import type { Tutor } from "./types.js";
 
 /**
@@ -20,11 +21,19 @@ export class MockTutor implements Tutor {
 
     const subject = guessSubject(question);
     if (!subject) {
-      const ids = SUBJECTS.map((s) => s.id).join(", ");
-      return `[mock] Je n'ai pas reconnu le sujet. Sujets disponibles : ${ids}.`;
+      return (
+        "[mock] Hors sujet : désolé, je ne réponds qu'à partir de sources de confiance, sur ces sujets : " +
+        `${subjectsList()}. Pose-moi une question sur l'un d'eux !`
+      );
     }
 
-    const page = await this.sources.fetchPage(subject.startUrl);
+    // Pas de page lisible : on le dit au lieu d'inventer (US-2.5).
+    let page;
+    try {
+      page = await this.sources.fetchPage(subject.startUrl);
+    } catch {
+      return `[mock] ${noSourceMessage()}`;
+    }
     return [
       `[mock] D'après la doc officielle (${subject.label}) :`,
       page.excerpt,

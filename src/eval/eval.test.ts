@@ -4,7 +4,8 @@ import { MockSourceProvider } from "../sources/mock.js";
 import { RecordingSourceProvider } from "../sources/recording.js";
 import type { DocPage, SourceProvider } from "../sources/types.js";
 import { MockTutor } from "../tutor/mock.js";
-import { checkAnswer, extractUrls, normalizeUrl } from "./checks.js";
+import { extractUrls, normalizeUrl } from "../sources/urls.js";
+import { checkAnswer } from "./checks.js";
 import { EVAL_QUESTIONS, type EvalQuestion } from "./questions.js";
 
 const GIT_QUESTION: EvalQuestion = { id: "t", subject: "git", question: "?" };

@@ -258,8 +258,9 @@
         "Les 2 questions hors sujet du jeu de test passent."
       ],
       "size": "S",
-      "status": "todo",
-      "note": "Should : coupable en cas de retard (règle de coupe du cycle)."
+      "status": "done",
+      "note": "Should. 2026-11-26 : garde-fou dans le code (réponse sans page lue bloquée) + prompt précisé + mock poli. Vérifié en mock et sur vraies sources (eval 20/20, 63 tests). Comportement du vrai Claude à confirmer pendant US-1.2.",
+      "doneAt": "2026-11-26"
     },
     {
       "id": "US-2.6",

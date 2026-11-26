@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SUBJECTS } from "../config/subjects.js";
 import type { SourceProvider } from "../sources/types.js";
+import { normalizeUrl } from "../sources/urls.js";
+import { guardAnswer } from "./guard.js";
 import type { Tutor } from "./types.js";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
@@ -61,18 +63,26 @@ ${subjects}
 Comment tu travailles :
 - Avant d'expliquer un fait, lis la page officielle pertinente avec l'outil lire_doc_officielle. Tu peux deviner l'URL précise d'une page à partir du point de départ ; si elle échoue, essaie une autre page du même site.
 - Explique avec tes mots et une analogie du quotidien. Ne recopie pas de longs passages de la source.
-- Termine chaque explication par une ligne « Source : <titre> — <url> » avec la ou les pages réellement lues.
-- Si la question sort des sujets autorisés, dis-le simplement et propose les sujets disponibles.
+- Termine chaque explication par une ligne « Source : <titre> — <url> » avec la ou les pages réellement lues. Ne cite jamais une page que tu n'as pas lue avec l'outil.
+
+Quand tu ne peux pas répondre (règle absolue : tu n'inventes rien) :
+- Si la question sort des sujets autorisés, commence ta réponse par « Hors sujet : », explique poliment en une phrase, et propose les sujets disponibles. Ne cite aucune URL.
+- Si les pages lues ne couvrent pas la question, ne complète pas avec tes connaissances : commence ta réponse par « Je ne sais pas : », dis ce que tu as cherché, et propose de reformuler.
+- Une réponse qui n'est ni sourcée ni l'un de ces deux refus sera bloquée par l'application.
 
 Mode parcours (quand on te le demande) :
 - Propose un plan de 5 leçons progressives, puis enseigne UNE leçon à la fois.
-- Chaque leçon : explication courte, exemple concret, une question de vérification. Attends la réponse avant de passer à la suite.`;
+- Chaque leçon : explication courte, exemple concret, une question de vérification, puis la ligne « Source : ». Attends la réponse avant de passer à la suite.`;
 }
 
 export class ClaudeTutor implements Tutor {
   private readonly client = new Anthropic();
   private readonly model = resolveModel(process.env.CLAUDE_MODEL);
   private readonly messages: Beta.BetaMessageParam[] = [];
+  /** Pages lues avec succès pendant la conversation : les seules sources que le tuteur peut citer. */
+  private readonly readUrls = new Set<string>();
+  /** Vrai une fois un parcours démarré : le garde-fou y tolère les échanges courts sans source. */
+  private inPath = false;
 
   constructor(private readonly sources: SourceProvider) {}
 
@@ -81,6 +91,7 @@ export class ClaudeTutor implements Tutor {
   }
 
   startPath(topic: string): Promise<string> {
+    this.inPath = true;
     return this.send(`Passe en mode parcours sur le sujet : ${topic}. Commence par le plan des 5 leçons.`);
   }
 
@@ -113,7 +124,10 @@ export class ClaudeTutor implements Tutor {
       const toolCalls = response.content.filter((b): b is Beta.BetaToolUseBlock => b.type === "tool_use");
       if (response.stop_reason !== "tool_use" || toolCalls.length === 0) {
         const text = extractText(response.content);
-        return response.stop_reason === "max_tokens" ? `${text}\n\n(réponse coupée : trop longue)` : text;
+        // Le code vérifie que la réponse s'appuie bien sur des pages lues (US-2.5).
+        const checked = guardAnswer(text, this.readUrls, { inPath: this.inPath });
+        const cut = response.stop_reason === "max_tokens" && checked === text;
+        return cut ? `${checked}\n\n(réponse coupée : trop longue)` : checked;
       }
 
       // Tous les résultats d'outils repartent dans UN seul message utilisateur.
@@ -129,6 +143,7 @@ export class ClaudeTutor implements Tutor {
       const { url } = call.input as { url: string };
       console.log(`  📖 lecture : ${url}`);
       const page = await this.sources.fetchPage(url);
+      this.readUrls.add(normalizeUrl(url)).add(normalizeUrl(page.url));
       return {
         type: "tool_result",
         tool_use_id: call.id,

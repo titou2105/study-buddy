@@ -36,7 +36,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-26 — US-2.1 faite (jeu de 20 questions + `npm run eval`, 20/20 en mock et sur vraies sources, 50 tests), PR à ouvrir.
+2026-11-26 — US-2.5 faite sur sa branche (garde-fou « pas de source, pas de réponse », 63 tests, eval 20/20), PR à ouvrir.
 Prochaine étape : US-1.1 dès que la clé API existe, puis US-1.2 et US-2.2 (juge, demande la clé).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 

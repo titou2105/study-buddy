@@ -68,3 +68,8 @@ export function guessSubject(text: string): Subject | undefined {
   const lower = text.toLowerCase();
   return SUBJECTS.find((s) => s.id === lower.trim() || s.keywords.some((k) => lower.includes(k)));
 }
+
+/** Liste lisible des sujets, pour les refus et les « je ne sais pas ». */
+export function subjectsList(): string {
+  return SUBJECTS.map((s) => s.label).join(", ");
+}

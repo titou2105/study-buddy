@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { isAllowedUrl } from "../config/subjects.js";
 import { MockSourceProvider } from "../sources/mock.js";
+import type { SourceProvider } from "../sources/types.js";
 import { DEFAULT_MODEL, resolveModel } from "./claude.js";
 import { MockTutor } from "./mock.js";
 
@@ -27,10 +28,21 @@ describe("MockTutor", () => {
     });
   }
 
-  it("propose les sujets disponibles quand la question est hors sujet", async () => {
+  it("refuse poliment une question hors sujet et propose les sujets", async () => {
     const tutor = new MockTutor(new MockSourceProvider());
     const answer = await tutor.ask("Quelle est la recette des crêpes ?");
-    assert.match(answer, /Sujets disponibles/);
+    assert.match(answer, /Hors sujet : désolé/);
+    assert.match(answer, /Git et workflow développeur/);
+    assert.equal(citedUrl(answer), undefined);
+  });
+
+  it("dit « je ne sais pas » quand aucune page n'est lisible, sans planter", async () => {
+    const failing: SourceProvider = {
+      fetchPage: () => Promise.reject(new Error("site en panne")),
+    };
+    const answer = await new MockTutor(failing).ask("Comment faire un rebase avec git ?");
+    assert.match(answer, /Je ne sais pas/);
+    assert.equal(citedUrl(answer), undefined);
   });
 
   it("déroule un parcours leçon par leçon", async () => {

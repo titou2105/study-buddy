@@ -1,5 +1,6 @@
 import { isAllowedUrl } from "../config/subjects.js";
 import type { FetchRecord } from "../sources/recording.js";
+import { extractUrls, normalizeUrl } from "../sources/urls.js";
 import type { EvalQuestion } from "./questions.js";
 
 /** Résultat d'un contrôle automatique sur une réponse. */
@@ -7,26 +8,6 @@ export interface CheckResult {
   name: string;
   ok: boolean;
   detail?: string;
-}
-
-/** Toutes les URL citées dans une réponse (ponctuation finale retirée). */
-export function extractUrls(answer: string): string[] {
-  const raw = answer.match(/https?:\/\/[^\s<>()"'«»[\]]+/g) ?? [];
-  return raw.map((u) => u.replace(/[.,;:!?]+$/, ""));
-}
-
-/**
- * Forme comparable d'une URL : accents encodés, sans #ancre ni / final.
- * Ainsi « …/wiki/Dérivée » et « …/wiki/D%C3%A9riv%C3%A9e » sont reconnues comme la même page.
- */
-export function normalizeUrl(rawUrl: string): string {
-  try {
-    const url = new URL(rawUrl);
-    url.hash = "";
-    return url.href.replace(/\/$/, "");
-  } catch {
-    return rawUrl;
-  }
 }
 
 /** Les contrôles d'une question du jeu de test, à partir de la réponse et des pages lues. */
