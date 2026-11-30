@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { normalizeUrl } from "../sources/urls.js";
-import { guardAnswer, isDeclaredRefusal, noSourceMessage } from "./guard.js";
+import { normalizeUrl } from "../sources/urls.ts";
+import { guardAnswer, isDeclaredRefusal, noSourceMessage } from "./guard.ts";
 
 const PAGE = "https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Rebaser-Rebasing";
 const READ = new Set([normalizeUrl(PAGE)]);

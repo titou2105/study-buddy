@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "description": "A terminal AI tutor that answers questions and builds learning paths from official documentation sources.",
   "type": "module",
+  "workspaces": [
+    "web"
+  ],
   "scripts": {
     "start": "tsx src/index.ts",
+    "web": "npm run dev --workspace web",
     "eval": "tsx src/eval/run.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test && npm run check --workspace web"
   },
   "keywords": [
     "ai",

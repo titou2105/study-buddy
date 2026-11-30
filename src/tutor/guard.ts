@@ -1,5 +1,5 @@
-import { subjectsList } from "../config/subjects.js";
-import { extractUrls, normalizeUrl } from "../sources/urls.js";
+import { subjectsList } from "../config/subjects.ts";
+import { extractUrls, normalizeUrl } from "../sources/urls.ts";
 
 /**
  * Garde-fou « pas de source, pas de réponse » (US-2.5).

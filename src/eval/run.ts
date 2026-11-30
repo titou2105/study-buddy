@@ -1,8 +1,8 @@
 import "dotenv/config";
-import { createEngine, createSourceProvider, readEngineConfig } from "../engine/index.js";
-import { RecordingSourceProvider } from "../sources/recording.js";
-import { checkAnswer, type CheckResult } from "./checks.js";
-import { EVAL_QUESTIONS } from "./questions.js";
+import { createEngine, createSourceProvider, readEngineConfig } from "../engine/index.ts";
+import { RecordingSourceProvider } from "../sources/recording.ts";
+import { checkAnswer, type CheckResult } from "./checks.ts";
+import { EVAL_QUESTIONS } from "./questions.ts";
 
 /**
  * `npm run eval` (US-2.1) : pose les 20 questions de référence au tuteur et vérifie chaque réponse.

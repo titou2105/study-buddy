@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { guessSubject, isAllowedUrl, SUBJECTS } from "./subjects.js";
+import { guessSubject, isAllowedUrl, SUBJECTS } from "./subjects.ts";
 
 describe("isAllowedUrl (liste blanche des sources)", () => {
   it("accepte la page d'entrée de chaque sujet", () => {

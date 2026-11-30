@@ -1,9 +1,9 @@
-import { MockSourceProvider } from "../sources/mock.js";
-import { RealSourceProvider } from "../sources/real.js";
-import type { SourceProvider } from "../sources/types.js";
-import { ClaudeTutor, resolveModel } from "../tutor/claude.js";
-import { MockTutor } from "../tutor/mock.js";
-import type { Tutor } from "../tutor/types.js";
+import { MockSourceProvider } from "../sources/mock.ts";
+import { RealSourceProvider } from "../sources/real.ts";
+import type { SourceProvider } from "../sources/types.ts";
+import { ClaudeTutor, resolveModel } from "../tutor/claude.ts";
+import { MockTutor } from "../tutor/mock.ts";
+import type { Tutor } from "../tutor/types.ts";
 
 /**
  * Le moteur (US-3.1) : la seule porte d'entrée du tuteur, partagée par le terminal,
@@ -12,9 +12,10 @@ import type { Tutor } from "../tutor/types.js";
  * Chaque interface lit sa propre configuration puis la passe au moteur.
  */
 
-export type { Tutor } from "../tutor/types.js";
-export type { DocPage, SourceProvider } from "../sources/types.js";
-export { SUBJECTS } from "../config/subjects.js";
+export type { Tutor } from "../tutor/types.ts";
+export type { DocPage, SourceProvider } from "../sources/types.ts";
+export { SUBJECTS } from "../config/subjects.ts";
+export { structureAnswer, type StructuredAnswer } from "./answer.ts";
 
 export interface EngineConfig {
   /** Quel tuteur : `mock` (gratuit, sans clé) ou `claude` (vrai agent). */

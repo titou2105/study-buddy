@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isAllowedUrl } from "../config/subjects.js";
-import { MockSourceProvider } from "../sources/mock.js";
-import type { SourceProvider } from "../sources/types.js";
-import { DEFAULT_MODEL, resolveModel } from "./claude.js";
-import { MockTutor } from "./mock.js";
+import { isAllowedUrl } from "../config/subjects.ts";
+import { MockSourceProvider } from "../sources/mock.ts";
+import type { SourceProvider } from "../sources/types.ts";
+import { DEFAULT_MODEL, resolveModel } from "./claude.ts";
+import { MockTutor } from "./mock.ts";
 
 /** Extrait l'URL de la ligne « Source : <titre> — <url> ». */
 function citedUrl(answer: string): string | undefined {

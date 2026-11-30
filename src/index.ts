@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { SUBJECTS, createEngine, readEngineConfig } from "./engine/index.js";
+import { SUBJECTS, createEngine, readEngineConfig } from "./engine/index.ts";
 
 const HELP = `Commandes :
   <ta question>        pose une question libre

@@ -1,4 +1,4 @@
-import type { DocPage } from "../sources/types.js";
+import type { DocPage } from "../sources/types.ts";
 
 /**
  * Pages fictives (rédigées pour le projet, pas copiées) utilisées en mode SOURCE_PROVIDER=mock.

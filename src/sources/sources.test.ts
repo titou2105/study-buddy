@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isAllowedUrl, SUBJECTS } from "../config/subjects.js";
-import { MockSourceProvider } from "./mock.js";
-import { htmlToExcerpt, MAX_EXCERPT_CHARS, RealSourceProvider } from "./real.js";
+import { isAllowedUrl, SUBJECTS } from "../config/subjects.ts";
+import { MockSourceProvider } from "./mock.ts";
+import { htmlToExcerpt, MAX_EXCERPT_CHARS, RealSourceProvider } from "./real.ts";
 
 describe("htmlToExcerpt (extraits propres)", () => {
   it("ne laisse pas fuir le HTML caché dans un attribut (cas Wikipédia)", () => {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isAllowedUrl } from "../config/subjects.js";
-import { DEFAULT_MODEL, ClaudeTutor } from "../tutor/claude.js";
-import { MockTutor } from "../tutor/mock.js";
-import { createEngine, readEngineConfig, type SourceProvider } from "./index.js";
+import { isAllowedUrl } from "../config/subjects.ts";
+import { DEFAULT_MODEL, ClaudeTutor } from "../tutor/claude.ts";
+import { MockTutor } from "../tutor/mock.ts";
+import { createEngine, readEngineConfig, type SourceProvider } from "./index.ts";
 
 /** Extrait l'URL de la ligne « Source : <titre> — <url> ». */
 function citedUrl(answer: string): string | undefined {

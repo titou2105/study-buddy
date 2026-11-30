@@ -1,6 +1,6 @@
-import { isAllowedUrl } from "../config/subjects.js";
-import type { DocPage, SourceProvider } from "./types.js";
-import { type FetchFn, fetchWikipediaArticle, wikipediaArticleTitle } from "./wikipedia.js";
+import { isAllowedUrl } from "../config/subjects.ts";
+import type { DocPage, SourceProvider } from "./types.ts";
+import { type FetchFn, fetchWikipediaArticle, wikipediaArticleTitle } from "./wikipedia.ts";
 
 /** Taille max de l'extrait renvoyé à l'IA : assez pour expliquer, trop peu pour recopier. */
 export const MAX_EXCERPT_CHARS = 6000;

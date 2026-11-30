@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SUBJECTS } from "../config/subjects.js";
-import type { SourceProvider } from "../sources/types.js";
-import { normalizeUrl } from "../sources/urls.js";
-import { guardAnswer } from "./guard.js";
-import type { Tutor } from "./types.js";
+import { SUBJECTS } from "../config/subjects.ts";
+import type { SourceProvider } from "../sources/types.ts";
+import { normalizeUrl } from "../sources/urls.ts";
+import { guardAnswer } from "./guard.ts";
+import type { Tutor } from "./types.ts";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 

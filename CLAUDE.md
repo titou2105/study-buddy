@@ -9,14 +9,15 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - `dotenv` pour les variables d'environnement
 
 ## Commandes
-- Tout vérifier : `npm run check` (types + lint + tests ; lancé aussi par la CI GitHub à chaque push)
-- Lancer : `npm start` · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app)
+- Tout vérifier : `npm run check` (types + lint + tests, terminal et web ; lancé aussi par la CI GitHub à chaque push)
+- Lancer : `npm start` (terminal) · `npm run web` (web, http://localhost:3000) · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app)
 - Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
 
 ## Structure
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`
 - `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/quitter`)
+- `web/` : app Next.js (workspace npm) qui importe `src/engine` ; thème généré `web/src/app/theme.css` (accent dans `docs/design.md`) ; imports de `src/` en `.ts`
 - `src/config/subjects.ts` : sujets + liste blanche des domaines officiels
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
 - `src/sources/` : interface `SourceProvider` + `mock` et `real` (fetch limité à la liste blanche)
@@ -37,9 +38,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-30 — US-3.1 faite sur sa branche (moteur partagé `src/engine/`, 69 tests, eval 20/20), PR ouverte. Web prévu dans `web/` + npm workspaces.
-Prochaine étape : US-1.1 dès que la clé API existe, puis US-1.2 et US-2.2 ; sans clé : US-3.2 (interface web en mock).
-Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1, D9 (parcours web ?) avant US-3.2 ; jalon M4 vide.
+2026-11-30 — US-3.2 faite sur sa branche (web Next.js dans `web/`, mode mock, accent teal), PR ouverte. D9 tranchée : le parcours web devient l'US-3.5.
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, US-2.2) ; sans clé : US-3.3 (déploiement Vercel en mock).
+Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.

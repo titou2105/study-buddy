@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "cockpit",
+      "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "cockpit"],
-      "port": 4321
+      "runtimeArgs": ["run", "web"],
+      "port": 3000
     }
   ]
 }

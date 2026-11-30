@@ -1,0 +1,166 @@
+/* Généré par la skill design du harnais (Verre & lumière v2, accent teal).
+   Ne pas modifier à la main : change docs/design.md ou tokens.json, puis relance build.mjs.
+   À importer dans globals.css, après les imports Tailwind / shadcn :  @import "./theme.css";
+   et supprimer les blocs :root et .dark générés par shadcn. */
+
+:root {
+  --radius: 1.125rem;
+  --glass-blur: blur(22px) saturate(1.7);
+  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --elevation-card: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(15,16,32,0.05), 0 10px 30px -14px rgba(30,30,90,0.25);
+  --elevation-float: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(15,16,32,0.06), 0 20px 50px -16px rgba(30,30,90,0.35);
+  --glass-surface: rgba(255, 255, 255, 0.62);
+  --glass-surface-2: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(15, 16, 32, 0.05);
+  --halo: radial-gradient(70% 45% at 0% 0%, rgba(15, 118, 110, 0.2), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(244, 114, 182, 0.14), transparent 70%), radial-gradient(60% 50% at 50% 100%, rgba(15, 118, 110, 0.12), transparent 70%), #f2f3fa;
+  --glow: 0 8px 28px -6px rgba(15, 118, 110, 0.6);
+  --background: #f2f3fa;
+  --foreground: #0f1020;
+  --card: #fafafd;
+  --card-foreground: #0f1020;
+  --popover: #fafafd;
+  --popover-foreground: #0f1020;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #f9f9fd;
+  --secondary-foreground: #0f1020;
+  --muted: #f9f9fd;
+  --muted-foreground: #50526b;
+  --accent: #f9f9fd;
+  --accent-foreground: #0f1020;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #dddfec;
+  --input: #dddfec;
+  --ring: #0f766e;
+  --chart-1: #0f766e;
+  --chart-2: #166534;
+  --chart-3: #a14a06;
+  --chart-4: #b42318;
+  --chart-5: #50526b;
+  --sidebar: #f2f3fa;
+  --sidebar-foreground: #0f1020;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f9f9fd;
+  --sidebar-accent-foreground: #0f1020;
+  --sidebar-border: #dddfec;
+  --sidebar-ring: #0f766e;
+  --accent-soft: #e3edef;
+  --success: #166534;
+  --success-soft: #e3f5ea;
+  --warn: #a14a06;
+  --warn-soft: #fdf1df;
+  --danger-soft: #fdeceb;
+}
+
+.dark {
+  --elevation-card: inset 0 1px 0 rgba(255,255,255,0.07), 0 20px 40px -24px rgba(0,0,0,0.9);
+  --elevation-float: inset 0 1px 0 rgba(255,255,255,0.1), 0 24px 60px -20px rgba(0,0,0,0.95);
+  --glass-surface: rgba(255, 255, 255, 0.05);
+  --glass-surface-2: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.04);
+  --halo: radial-gradient(70% 45% at 0% 0%, rgba(45, 212, 191, 0.26), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(244, 114, 182, 0.12), transparent 70%), radial-gradient(60% 50% at 50% 100%, rgba(45, 212, 191, 0.14), transparent 70%), #07070c;
+  --glow: 0 8px 28px -6px rgba(45, 212, 191, 0.6);
+  --background: #07070c;
+  --foreground: #f4f4fb;
+  --card: #131318;
+  --card-foreground: #f4f4fb;
+  --popover: #131318;
+  --popover-foreground: #f4f4fb;
+  --primary: #2dd4bf;
+  --primary-foreground: #07070c;
+  --secondary: #1b1b1f;
+  --secondary-foreground: #f4f4fb;
+  --muted: #1b1b1f;
+  --muted-foreground: #aeafc4;
+  --accent: #1b1b1f;
+  --accent-foreground: #f4f4fb;
+  --destructive: #f97066;
+  --destructive-foreground: #07070c;
+  --border: #25252f;
+  --input: #25252f;
+  --ring: #2dd4bf;
+  --chart-1: #2dd4bf;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #f97066;
+  --chart-5: #aeafc4;
+  --sidebar: #07070c;
+  --sidebar-foreground: #f4f4fb;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #07070c;
+  --sidebar-accent: #1b1b1f;
+  --sidebar-accent-foreground: #f4f4fb;
+  --sidebar-border: #25252f;
+  --sidebar-ring: #2dd4bf;
+  --accent-soft: #183a39;
+  --success: #4ade80;
+  --success-soft: #10281a;
+  --warn: #fbbf24;
+  --warn-soft: #2f230a;
+  --danger-soft: #331413;
+}
+
+/* Secours : si l'appareil demande moins de transparence, ou ne sait pas flouter, le verre devient plein. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark { --glass-surface: var(--card); --glass-surface-2: var(--secondary); --glass-blur: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --glass-surface: var(--card); --glass-surface-2: var(--secondary); }
+}
+/* Moins d'animations demandées : tout devient instantané. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; }
+}
+
+/* Classes du verre : glass (cartes, navigation, barres), glass-2 (zones secondaires), bg-halo (fond d'écran), shadow-glow (action principale, élément actif). */
+@utility glass {
+  background-color: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elevation-card);
+}
+@utility glass-2 {
+  background-color: var(--glass-surface-2);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+@utility bg-halo {
+  background: var(--halo);
+}
+@utility shadow-glow {
+  box-shadow: var(--glow);
+}
+
+/* Couleurs d'état utilisables en classes Tailwind : bg-success-soft text-success, etc. */
+@theme inline {
+  --default-transition-duration: var(--duration-base);
+  --default-transition-timing-function: var(--ease);
+  --ease-glass: var(--ease);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --shadow-card: var(--elevation-card);
+  --shadow-float: var(--elevation-float);
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.0625rem;
+}
+
+@layer base {
+  body { background: var(--halo); min-height: 100dvh; }
+  h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.03em; }
+  h1 { font-weight: 800; }
+}

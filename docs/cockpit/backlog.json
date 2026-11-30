@@ -330,7 +330,9 @@
         "Un bandeau indique clairement le mode (démo mock ou vrai tuteur)."
       ],
       "size": "M",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-11-30",
+      "note": "2026-11-30 : web Next.js 16 dans web/ (workspaces npm), route POST /api/ask sur le moteur partagé, accent teal choisi en atelier (docs/design/atelier.html). Vérifié dans le navigateur : 375 px et ordinateur, clair et sombre, build de production OK."
     },
     {
       "id": "US-3.3",
@@ -356,6 +358,21 @@
       ],
       "size": "S",
       "status": "todo"
+    },
+    {
+      "id": "US-3.5",
+      "epic": "E3",
+      "title": "Parcours de cours sur le web",
+      "story": "En tant que visiteur, je veux suivre un parcours de cours dans la page web, afin d'apprendre pas à pas sans installer le terminal.",
+      "criteria": [
+        "Un bouton ou une commande lance un parcours sur un sujet de la liste.",
+        "La conversation du parcours garde son fil d'une question à l'autre, même après un rechargement de la page (historique stocké dans le navigateur).",
+        "Un bouton « Nouveau parcours » efface l'historique.",
+        "Les sources restent citées et cliquables à chaque étape."
+      ],
+      "size": "M",
+      "status": "todo",
+      "note": "Ajoutée le 2026-11-30 suite à D9 (Oui). Should : passe après US-3.2 et US-3.3."
     },
     {
       "id": "US-4.1",
@@ -565,14 +582,17 @@
     {
       "id": "D9",
       "question": "Faut-il un mode parcours sur le web dès le cycle 1 ?",
-      "status": "open",
+      "status": "decided",
       "options": [
         "Non : sur le web, une question = une réponse ; le parcours reste dans le terminal",
         "Oui : stocker l'historique (navigateur ou Supabase), ce qui fait une US de plus"
       ],
       "related": [
-        "US-3.2"
-      ]
+        "US-3.2",
+        "US-3.5"
+      ],
+      "decision": "Oui : le web aura un mode parcours dès le cycle 1. US-3.2 reste « une question = une réponse » ; le parcours fait l'objet de l'US-3.5 (historique stocké dans le navigateur par défaut, gratuit).",
+      "date": "2026-11-30"
     }
   ],
   "risks": [

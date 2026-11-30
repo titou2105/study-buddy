@@ -1,6 +1,6 @@
-import { guessSubject } from "../config/subjects.js";
-import { MOCK_PAGES } from "../mocks/pages.js";
-import type { DocPage, SourceProvider } from "./types.js";
+import { guessSubject } from "../config/subjects.ts";
+import { MOCK_PAGES } from "../mocks/pages.ts";
+import type { DocPage, SourceProvider } from "./types.ts";
 
 /** Renvoie une page fictive du bon sujet, sans aucun accès réseau. */
 export class MockSourceProvider implements SourceProvider {

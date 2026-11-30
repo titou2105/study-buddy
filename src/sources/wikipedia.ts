@@ -1,4 +1,4 @@
-import type { DocPage } from "./types.js";
+import type { DocPage } from "./types.ts";
 
 /**
  * Lecture de Wikipédia par son API officielle (« Action API », extension TextExtracts),

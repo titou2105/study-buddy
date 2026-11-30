@@ -9,13 +9,14 @@ A terminal AI tutor that answers questions and builds step-by-step learning path
 - Fully runnable offline in **mock mode**, no API key required.
 
 ## Stack
-TypeScript · Node.js · [Claude API](https://platform.claude.com) (`@anthropic-ai/sdk`, tool use)
+TypeScript · Node.js · Next.js + Tailwind CSS + shadcn/ui (web) · [Claude API](https://platform.claude.com) (`@anthropic-ai/sdk`, tool use)
 
 ## Run locally
 ```bash
 npm install
 cp .env.example .env   # defaults to mock mode
-npm start
+npm start         # terminal tutor
+npm run web       # web UI on http://localhost:3000 (Next.js, see web/README.md)
 ```
 
 Switch to real mode in `.env`:
@@ -23,4 +24,4 @@ Switch to real mode in `.env`:
 - `LLM_PROVIDER=claude` + `ANTHROPIC_API_KEY`: use Claude (pay-as-you-go)
 
 ## Roadmap
-Progress tracking · web UI (Next.js) · more subjects
+Online demo (Vercel) · learning paths on the web · progress tracking · more subjects

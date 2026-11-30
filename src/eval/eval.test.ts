@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { MockSourceProvider } from "../sources/mock.js";
-import { RecordingSourceProvider } from "../sources/recording.js";
-import type { DocPage, SourceProvider } from "../sources/types.js";
-import { MockTutor } from "../tutor/mock.js";
-import { extractUrls, normalizeUrl } from "../sources/urls.js";
-import { checkAnswer } from "./checks.js";
-import { EVAL_QUESTIONS, type EvalQuestion } from "./questions.js";
+import { MockSourceProvider } from "../sources/mock.ts";
+import { RecordingSourceProvider } from "../sources/recording.ts";
+import type { DocPage, SourceProvider } from "../sources/types.ts";
+import { MockTutor } from "../tutor/mock.ts";
+import { extractUrls, normalizeUrl } from "../sources/urls.ts";
+import { checkAnswer } from "./checks.ts";
+import { EVAL_QUESTIONS, type EvalQuestion } from "./questions.ts";
 
 const GIT_QUESTION: EvalQuestion = { id: "t", subject: "git", question: "?" };
 const OFF_TOPIC: EvalQuestion = { id: "t", subject: null, question: "?" };

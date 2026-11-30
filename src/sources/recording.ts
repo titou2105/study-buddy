@@ -1,5 +1,5 @@
-import { isAllowedUrl } from "../config/subjects.js";
-import type { DocPage, SourceProvider } from "./types.js";
+import { isAllowedUrl } from "../config/subjects.ts";
+import type { DocPage, SourceProvider } from "./types.ts";
 
 /** Une lecture de page notée par le mouchard. */
 export interface FetchRecord {

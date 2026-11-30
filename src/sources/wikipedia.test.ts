@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { MAX_EXCERPT_CHARS, RealSourceProvider, USER_AGENT } from "./real.js";
-import { cleanExtract, type FetchFn, wikipediaArticleTitle } from "./wikipedia.js";
+import { MAX_EXCERPT_CHARS, RealSourceProvider, USER_AGENT } from "./real.ts";
+import { cleanExtract, type FetchFn, wikipediaArticleTitle } from "./wikipedia.ts";
 
 /** Faux `fetch` : note chaque appel et renvoie la réponse prévue, sans toucher au réseau. */
 function fakeFetch(body: unknown, options: { status?: number; isHtml?: boolean } = {}) {

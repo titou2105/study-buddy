@@ -1,7 +1,7 @@
-import { isAllowedUrl } from "../config/subjects.js";
-import type { FetchRecord } from "../sources/recording.js";
-import { extractUrls, normalizeUrl } from "../sources/urls.js";
-import type { EvalQuestion } from "./questions.js";
+import { isAllowedUrl } from "../config/subjects.ts";
+import type { FetchRecord } from "../sources/recording.ts";
+import { extractUrls, normalizeUrl } from "../sources/urls.ts";
+import type { EvalQuestion } from "./questions.ts";
 
 /** Résultat d'un contrôle automatique sur une réponse. */
 export interface CheckResult {

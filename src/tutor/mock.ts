@@ -1,8 +1,8 @@
-import { guessSubject, subjectsList } from "../config/subjects.js";
-import { MOCK_PATHS } from "../mocks/pages.js";
-import type { SourceProvider } from "../sources/types.js";
-import { noSourceMessage } from "./guard.js";
-import type { Tutor } from "./types.js";
+import { guessSubject, subjectsList } from "../config/subjects.ts";
+import { MOCK_PATHS } from "../mocks/pages.ts";
+import type { SourceProvider } from "../sources/types.ts";
+import { noSourceMessage } from "./guard.ts";
+import type { Tutor } from "./types.ts";
 
 /**
  * Tuteur fictif : imite le comportement de l'agent (lire la source, expliquer, citer)
