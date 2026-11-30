@@ -1,0 +1,58 @@
+import { MockSourceProvider } from "../sources/mock.js";
+import { RealSourceProvider } from "../sources/real.js";
+import type { SourceProvider } from "../sources/types.js";
+import { ClaudeTutor, resolveModel } from "../tutor/claude.js";
+import { MockTutor } from "../tutor/mock.js";
+import type { Tutor } from "../tutor/types.js";
+
+/**
+ * Le moteur (US-3.1) : la seule porte d'entrée du tuteur, partagée par le terminal,
+ * le jeu de test et, plus tard, le web.
+ * Règle : ici, ni clavier, ni écran (`console`), ni `process.env`, ni `process.exit`.
+ * Chaque interface lit sa propre configuration puis la passe au moteur.
+ */
+
+export type { Tutor } from "../tutor/types.js";
+export type { DocPage, SourceProvider } from "../sources/types.js";
+export { SUBJECTS } from "../config/subjects.js";
+
+export interface EngineConfig {
+  /** Quel tuteur : `mock` (gratuit, sans clé) ou `claude` (vrai agent). */
+  llm: "mock" | "claude";
+  /** Quelles pages : `mock` (fictives, sans réseau) ou `real` (sites officiels). */
+  sources: "mock" | "real";
+  /** Modèle Claude utilisé quand `llm` vaut `claude`. */
+  model: string;
+}
+
+export interface EngineOptions {
+  /** Remplace la source choisie par la config (le jeu de test y met son « mouchard »). */
+  sources?: SourceProvider;
+  /** Appelé à chaque page lue : le terminal l'affiche, le web pourra montrer un chargement. */
+  onSourceRead?: (url: string) => void;
+}
+
+/**
+ * Traduit des variables d'environnement en configuration du moteur.
+ * Toute valeur inconnue retombe sur `mock` : l'app marche toujours, gratuitement.
+ */
+export function readEngineConfig(env: Record<string, string | undefined>): EngineConfig {
+  return {
+    llm: env.LLM_PROVIDER === "claude" ? "claude" : "mock",
+    sources: env.SOURCE_PROVIDER === "real" ? "real" : "mock",
+    model: resolveModel(env.CLAUDE_MODEL),
+  };
+}
+
+/** Construit un tuteur prêt à l'emploi à partir de la configuration. */
+export function createEngine(config: EngineConfig, options: EngineOptions = {}): Tutor {
+  const sources = options.sources ?? createSourceProvider(config.sources);
+  return config.llm === "claude"
+    ? new ClaudeTutor(sources, { model: config.model, onSourceRead: options.onSourceRead })
+    : new MockTutor(sources);
+}
+
+/** Crée la source de pages demandée (sans l'option d'injection). */
+export function createSourceProvider(kind: EngineConfig["sources"]): SourceProvider {
+  return kind === "real" ? new RealSourceProvider() : new MockSourceProvider();
+}

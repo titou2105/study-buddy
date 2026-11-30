@@ -1,9 +1,7 @@
 import "dotenv/config";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { SUBJECTS } from "./config/subjects.js";
-import { createSourceProvider } from "./sources/index.js";
-import { createTutor } from "./tutor/index.js";
+import { SUBJECTS, createEngine, readEngineConfig } from "./engine/index.js";
 
 const HELP = `Commandes :
   <ta question>        pose une question libre
@@ -12,10 +10,15 @@ const HELP = `Commandes :
   /quitter             quitte`;
 
 async function main(): Promise<void> {
-  const tutor = createTutor(createSourceProvider());
+  // Ce fichier n'est que l'adaptateur terminal : il lit la config, puis tout passe par le moteur.
+  const config = readEngineConfig(process.env);
+  const tutor = createEngine(config, {
+    onSourceRead: (url) => console.log(`  📖 lecture : ${url}`),
+  });
   const rl = createInterface({ input, output });
 
-  console.log(`🎓 Study Buddy — tuteur : ${process.env.LLM_PROVIDER ?? "mock"}, sources : ${process.env.SOURCE_PROVIDER ?? "mock"}`);
+  // Le bandeau affiche la config réellement utilisée (une valeur inconnue y apparaît comme « mock »).
+  console.log(`🎓 Study Buddy — tuteur : ${config.llm}, sources : ${config.sources}`);
   console.log(HELP);
 
   // L'entrée peut se fermer pendant qu'on attend une réponse (Ctrl+D, ou lignes envoyées

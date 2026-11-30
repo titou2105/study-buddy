@@ -75,16 +75,30 @@ Mode parcours (quand on te le demande) :
 - Chaque leçon : explication courte, exemple concret, une question de vérification, puis la ligne « Source : ». Attends la réponse avant de passer à la suite.`;
 }
 
+export interface ClaudeTutorOptions {
+  /** Modèle Claude (Haiku 5.5 par défaut). */
+  model?: string;
+  /** Appelé avant chaque lecture de page : c'est l'interface qui décide quoi en afficher. */
+  onSourceRead?: (url: string) => void;
+}
+
 export class ClaudeTutor implements Tutor {
   private readonly client = new Anthropic();
-  private readonly model = resolveModel(process.env.CLAUDE_MODEL);
+  private readonly model: string;
+  private readonly onSourceRead: (url: string) => void;
   private readonly messages: Beta.BetaMessageParam[] = [];
   /** Pages lues avec succès pendant la conversation : les seules sources que le tuteur peut citer. */
   private readonly readUrls = new Set<string>();
   /** Vrai une fois un parcours démarré : le garde-fou y tolère les échanges courts sans source. */
   private inPath = false;
 
-  constructor(private readonly sources: SourceProvider) {}
+  constructor(
+    private readonly sources: SourceProvider,
+    options: ClaudeTutorOptions = {},
+  ) {
+    this.model = options.model ?? DEFAULT_MODEL;
+    this.onSourceRead = options.onSourceRead ?? (() => {});
+  }
 
   ask(question: string): Promise<string> {
     return this.send(question);
@@ -141,7 +155,7 @@ export class ClaudeTutor implements Tutor {
   private async runTool(call: Beta.BetaToolUseBlock): Promise<Beta.BetaToolResultBlockParam> {
     try {
       const { url } = call.input as { url: string };
-      console.log(`  📖 lecture : ${url}`);
+      this.onSourceRead(url);
       const page = await this.sources.fetchPage(url);
       this.readUrls.add(normalizeUrl(url)).add(normalizeUrl(page.url));
       return {

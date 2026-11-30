@@ -1,7 +1,6 @@
 import "dotenv/config";
-import { createSourceProvider } from "../sources/index.js";
+import { createEngine, createSourceProvider, readEngineConfig } from "../engine/index.js";
 import { RecordingSourceProvider } from "../sources/recording.js";
-import { createTutor } from "../tutor/index.js";
 import { checkAnswer, type CheckResult } from "./checks.js";
 import { EVAL_QUESTIONS } from "./questions.js";
 
@@ -11,17 +10,17 @@ import { EVAL_QUESTIONS } from "./questions.js";
  * Code de sortie 1 si un contrôle échoue, pour pouvoir le brancher plus tard sur la CI.
  */
 async function main(): Promise<void> {
-  const llm = process.env.LLM_PROVIDER ?? "mock";
-  const sources = process.env.SOURCE_PROVIDER ?? "mock";
-  console.log(`Jeu de test : ${EVAL_QUESTIONS.length} questions (tuteur ${llm}, sources ${sources})\n`);
+  const config = readEngineConfig(process.env);
+  console.log(`Jeu de test : ${EVAL_QUESTIONS.length} questions (tuteur ${config.llm}, sources ${config.sources})\n`);
 
   let passed = 0;
   let fetchErrors = 0;
 
   for (const q of EVAL_QUESTIONS) {
     // Un tuteur neuf par question : les réponses ne dépendent pas de l'ordre du jeu de test.
-    const recorder = new RecordingSourceProvider(createSourceProvider());
-    const tutor = createTutor(recorder);
+    // Le « mouchard » enregistre les pages lues ; on l'injecte dans le moteur à la place de la source.
+    const recorder = new RecordingSourceProvider(createSourceProvider(config.sources));
+    const tutor = createEngine(config, { sources: recorder });
 
     let checks: CheckResult[];
     try {
