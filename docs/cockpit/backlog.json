@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-11-30",
+    "updatedAt": "2026-12-01",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -344,7 +344,9 @@
         "Un push sur `main` met à jour la démo sans action manuelle."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-12-01",
+      "note": "2026-12-01 : projet Vercel Hobby (gratuit) relié au dépôt privé, Root Directory `web`, aucune variable d'environnement (mode mock garanti). Correctif : `@anthropic-ai/sdk` déclaré dans `web/package.json` (le build Vercel ne le trouvait pas). URL : https://study-buddy-ten-neon.vercel.app"
     },
     {
       "id": "US-3.4",
@@ -606,7 +608,7 @@
       "id": "R2",
       "risk": "Démo réelle : Une URL publique peut être abusée et coûter cher.",
       "impact": "high",
-      "mitigation": "Quota quotidien, limite de dépense dans la console, Haiku."
+      "mitigation": "Quota quotidien, limite de dépense dans la console, Haiku. Démo Vercel sans aucune variable d'environnement tant que le quota (US-3.4) n'existe pas."
     },
     {
       "id": "R3",

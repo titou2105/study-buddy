@@ -2,6 +2,8 @@
 
 A terminal AI tutor that answers questions and builds step-by-step learning paths — grounded in **official documentation** only (git-scm.com, AWS docs, …), with sources cited on every answer.
 
+**Live demo:** https://study-buddy-ten-neon.vercel.app (mock mode: sample answers, no API key, free to try)
+
 ## Features
 - Ask anything about a supported subject (Git, AWS, maths, history): the agent reads the relevant official page, explains it simply and cites the URL.
 - `/parcours <subject>`: switch to a guided course of 5 progressive lessons, one at a time, with check questions.
@@ -23,5 +25,8 @@ Switch to real mode in `.env`:
 - `SOURCE_PROVIDER=real`: fetch the real official pages (free)
 - `LLM_PROVIDER=claude` + `ANTHROPIC_API_KEY`: use Claude (pay-as-you-go)
 
+## Deployment
+The web app (`web/`) is deployed on Vercel (Hobby, free): every push to `main` redeploys the demo. No environment variable is set there, so it always runs in mock mode.
+
 ## Roadmap
-Online demo (Vercel) · learning paths on the web · progress tracking · more subjects
+Real tutor online with a daily quota · learning paths on the web · progress tracking · more subjects

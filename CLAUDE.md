@@ -38,8 +38,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-30 — US-3.2 faite sur sa branche (web Next.js dans `web/`, mode mock, accent teal), PR ouverte. D9 tranchée : le parcours web devient l'US-3.5.
-Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, US-2.2) ; sans clé : US-3.3 (déploiement Vercel en mock).
+2026-12-01 — US-3.3 faite sur sa branche : web déployé sur Vercel Hobby en mock (https://study-buddy-ten-neon.vercel.app, aucune variable d'env), PR ouverte. Vérifier l'URL de production après la fusion.
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, US-2.2) ; sans clé : US-3.5 (parcours web).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions
