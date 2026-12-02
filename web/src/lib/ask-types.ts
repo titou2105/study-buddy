@@ -7,7 +7,21 @@ export interface AskRequest {
   question: string;
 }
 
-/** Réponse de la route : soit la réponse du tuteur, soit un message d'erreur lisible. */
+/**
+ * Nombre maximal de messages dans le fil d'un parcours : le même plafond que `PATH_LIMITS.maxTurns`
+ * côté moteur (copié ici car la page ne peut pas importer le moteur, réservé au serveur).
+ */
+export const PATH_MAX_TURNS = 40;
+
+/** Un message du fil d'un parcours, tel que le navigateur le stocke et le renvoie à `POST /api/path`. */
+export interface PathTurn {
+  role: "user" | "tutor";
+  text: string;
+  /** Sources de ce message (seulement pour le tuteur), gardées pour l'affichage. */
+  sources?: string[];
+}
+
+/** Réponse des routes `/api/ask` et `/api/path` : soit la réponse du tuteur, soit un message d'erreur lisible. */
 export type AskResponse = { text: string; sources: string[] } | { error: string };
 
 /** Les deux modes affichés dans le bandeau. */

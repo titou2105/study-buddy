@@ -1,4 +1,5 @@
-import { AskForm, type SubjectChip } from "@/components/ask-form";
+import type { SubjectChip } from "@/components/ask-form";
+import { HomeTabs } from "@/components/home-tabs";
 import { ModeBanner } from "@/components/mode-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { readEngineConfig, SUBJECTS } from "@/lib/engine";
@@ -11,7 +12,7 @@ const EXAMPLES: Record<string, string> = {
   histoire: "Qu'est-ce que la Révolution française ?",
 };
 
-/** Page d'accueil : poser une question, lire une réponse sourcée (US-3.2). */
+/** Page d'accueil : poser une question (US-3.2) ou suivre un parcours (US-3.5), toujours avec les sources. */
 export default function Home() {
   const { llm } = readEngineConfig(process.env);
   const subjects: SubjectChip[] = SUBJECTS.map((s) => ({
@@ -39,7 +40,7 @@ export default function Home() {
             Un tuteur qui ne t&apos;invente rien : chaque réponse s&apos;appuie sur un site de confiance, avec son lien.
           </p>
         </div>
-        <AskForm subjects={subjects} />
+        <HomeTabs subjects={subjects} />
       </main>
     </div>
   );

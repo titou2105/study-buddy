@@ -3,7 +3,7 @@ import { createEngine, readEngineConfig, structureAnswer } from "@/lib/engine";
 
 /**
  * POST /api/ask — une question, une réponse (US-3.2).
- * Un tuteur neuf à chaque appel : le web ne garde pas de conversation (le parcours viendra avec l'US-3.5).
+ * Un tuteur neuf à chaque appel : une question libre ne garde pas de conversation (le parcours, lui, passe par `/api/path`).
  */
 export async function POST(request: Request): Promise<Response> {
   const question = await readQuestion(request);

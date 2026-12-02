@@ -12,7 +12,8 @@ import type { Tutor } from "../tutor/types.ts";
  * Chaque interface lit sa propre configuration puis la passe au moteur.
  */
 
-export type { Tutor } from "../tutor/types.ts";
+export type { Tutor, Turn } from "../tutor/types.ts";
+export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
 export type { DocPage, SourceProvider } from "../sources/types.ts";
 export { SUBJECTS } from "../config/subjects.ts";
 export { structureAnswer, type StructuredAnswer } from "./answer.ts";

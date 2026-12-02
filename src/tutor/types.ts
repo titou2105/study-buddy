@@ -9,4 +9,16 @@ export interface Tutor {
   ask(question: string): Promise<string>;
   /** Passe en mode parcours de cours sur un sujet. */
   startPath(topic: string): Promise<string>;
+  /**
+   * Reprend un parcours déjà commencé, sans rien demander au modèle (US-3.5).
+   * Le web en a besoin : son serveur oublie tout entre deux messages, c'est le navigateur qui garde le fil.
+   * `history` commence par la réponse du tuteur à `startPath(topic)`, puis alterne visiteur / tuteur.
+   */
+  resumePath(topic: string, history: Turn[]): void;
+}
+
+/** Un message de la conversation, en texte simple (ce que la page affiche et stocke). */
+export interface Turn {
+  role: "user" | "tutor";
+  text: string;
 }

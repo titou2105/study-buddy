@@ -38,8 +38,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-01 — US-3.3 livrée (PR #8 fusionnée) : démo publique en mock sur https://study-buddy-ten-neon.vercel.app, redéployée à chaque push sur `main` (Vercel Hobby, aucune variable d'env).
-Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, US-2.2) ; sans clé : US-3.5 (parcours web).
+2026-12-02 — US-3.5 livrée : onglet « Parcours » sur le web (fil gardé dans le navigateur, route `/api/path`), en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours avec le vrai Claude, puis US-2.2).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions

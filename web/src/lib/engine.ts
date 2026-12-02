@@ -8,7 +8,9 @@ import "server-only";
 
 export {
   createEngine,
+  parsePathStep,
   readEngineConfig,
+  runPathStep,
   structureAnswer,
   SUBJECTS,
   type EngineConfig,

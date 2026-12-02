@@ -1,8 +1,12 @@
-import { guessSubject, subjectsList } from "../config/subjects.ts";
+import { guessSubject, subjectsList, type Subject } from "../config/subjects.ts";
 import { MOCK_PATHS } from "../mocks/pages.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { noSourceMessage } from "./guard.ts";
-import type { Tutor } from "./types.ts";
+import type { Tutor, Turn } from "./types.ts";
+
+/** Repère « Leçon 3/5 » dans une réponse du mock : c'est ce qui permet de reprendre un parcours. */
+const LESSON_MARK = /^\[mock\] Leçon (\d+)\//;
+const PATH_DONE = "[mock] Parcours terminé";
 
 /**
  * Tuteur fictif : imite le comportement de l'agent (lire la source, expliquer, citer)
@@ -10,7 +14,7 @@ import type { Tutor } from "./types.ts";
  */
 export class MockTutor implements Tutor {
   /** Parcours en cours : sujet + numéro de la prochaine leçon. */
-  private path: { subjectId: string; next: number } | undefined;
+  private path: { subject: Subject; next: number } | undefined;
 
   constructor(private readonly sources: SourceProvider) {}
 
@@ -43,27 +47,60 @@ export class MockTutor implements Tutor {
   }
 
   async startPath(topic: string): Promise<string> {
-    const subject = guessSubject(topic);
-    if (!subject || !MOCK_PATHS[subject.id]) {
+    const subject = this.pathSubject(topic);
+    if (!subject) {
       return `[mock] Pas de parcours pour « ${topic} ». Essaie : ${Object.keys(MOCK_PATHS).join(", ")}.`;
     }
-    this.path = { subjectId: subject.id, next: 0 };
+    const source = await this.sourceLine(subject);
+    if (!source) return `[mock] ${noSourceMessage()}`;
+    this.path = { subject, next: 0 };
     const plan = MOCK_PATHS[subject.id].map((title, i) => `  ${i + 1}. ${title}`).join("\n");
-    return `[mock] Parcours « ${subject.label} » :\n${plan}\n\nTape « suivant » pour commencer la leçon 1.`;
+    return `[mock] Parcours « ${subject.label} » :\n${plan}\n\n${source}\n\nTape « suivant » pour commencer la leçon 1.`;
   }
 
-  private nextLesson(): string {
-    const { subjectId, next } = this.path!;
-    const lessons = MOCK_PATHS[subjectId];
+  /** Retrouve la prochaine leçon d'après la dernière « Leçon N/… » de l'historique. */
+  resumePath(topic: string, history: Turn[]): void {
+    const subject = this.pathSubject(topic);
+    if (!subject) return;
+    const tutorTurns = history.filter((t) => t.role === "tutor");
+    if (tutorTurns.at(-1)?.text.startsWith(PATH_DONE)) return;
+    let next = 0;
+    for (const turn of tutorTurns) {
+      const lesson = LESSON_MARK.exec(turn.text);
+      if (lesson) next = Number(lesson[1]);
+    }
+    this.path = { subject, next };
+  }
+
+  private pathSubject(topic: string): Subject | undefined {
+    const subject = guessSubject(topic);
+    return subject && MOCK_PATHS[subject.id] ? subject : undefined;
+  }
+
+  /** Ligne « Source : … » de la page de départ du sujet, ou `undefined` si elle est illisible. */
+  private async sourceLine(subject: Subject): Promise<string | undefined> {
+    try {
+      const page = await this.sources.fetchPage(subject.startUrl);
+      return `Source : ${page.title} — ${page.url}`;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private async nextLesson(): Promise<string> {
+    const { subject, next } = this.path!;
+    const lessons = MOCK_PATHS[subject.id];
     if (next >= lessons.length) {
       this.path = undefined;
-      return "[mock] Parcours terminé, bravo ! Pose-moi une question ou lance un autre /parcours.";
+      return `${PATH_DONE}, bravo ! Pose-moi une question ou lance un autre parcours.`;
     }
+    const source = await this.sourceLine(subject);
+    if (!source) return `[mock] ${noSourceMessage()}`;
     this.path!.next += 1;
     return (
       `[mock] Leçon ${next + 1}/${lessons.length} — ${lessons[next]}\n` +
-      "(Ici, le vrai tuteur expliquerait la notion à partir de la doc officielle et poserait une question de vérification.)\n" +
-      "Tape « suivant » pour continuer."
+      "(Ici, le vrai tuteur expliquerait la notion à partir de la doc officielle et poserait une question de vérification.)\n\n" +
+      `${source}\n\nTape « suivant » pour continuer.`
     );
   }
 }

@@ -3,7 +3,7 @@ import { SUBJECTS } from "../config/subjects.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { normalizeUrl } from "../sources/urls.ts";
 import { guardAnswer } from "./guard.ts";
-import type { Tutor } from "./types.ts";
+import type { Tutor, Turn } from "./types.ts";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 
@@ -49,6 +49,11 @@ const READ_DOC_TOOL: Beta.BetaTool = {
   },
   strict: true,
 };
+
+/** Le message qui lance un parcours (le même au démarrage et à la reprise, pour un fil identique). */
+function pathRequest(topic: string): string {
+  return `Passe en mode parcours sur le sujet : ${topic}. Commence par le plan des 5 leçons.`;
+}
 
 function buildSystemPrompt(): string {
   const subjects = SUBJECTS.map(
@@ -106,7 +111,21 @@ export class ClaudeTutor implements Tutor {
 
   startPath(topic: string): Promise<string> {
     this.inPath = true;
-    return this.send(`Passe en mode parcours sur le sujet : ${topic}. Commence par le plan des 5 leçons.`);
+    return this.send(pathRequest(topic));
+  }
+
+  /**
+   * Reconstruit la conversation à partir du texte gardé par le navigateur.
+   * Les appels d'outils passés ne sont pas rejoués et `readUrls` reste vide : l'historique vient du
+   * navigateur, on ne lui fait pas confiance pour dire quelles pages ont été lues. Pour citer une
+   * page, le tuteur devra donc la relire pendant ce tour-ci.
+   */
+  resumePath(topic: string, history: Turn[]): void {
+    this.inPath = true;
+    this.messages.push({ role: "user", content: pathRequest(topic) });
+    for (const turn of history) {
+      this.messages.push({ role: turn.role === "tutor" ? "assistant" : "user", content: turn.text });
+    }
   }
 
   /** Boucle d'agent : on appelle Claude, on exécute ses outils, jusqu'à la réponse finale. */
