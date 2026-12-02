@@ -16,7 +16,7 @@ TypeScript · Node.js · Next.js + Tailwind CSS + shadcn/ui (web) · [Claude API
 ## Run locally
 ```bash
 npm install
-cp .env.example .env   # defaults to mock mode
+npm run setup     # creates .env from .env.example, in mock mode (never overwrites)
 npm start         # terminal tutor
 npm run web       # web UI on http://localhost:3000 (Next.js, see web/README.md)
 ```
