@@ -2,8 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SUBJECTS } from "../config/subjects.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { normalizeUrl } from "../sources/urls.ts";
+import { NO_USAGE, type TokenUsage } from "./cost.ts";
 import { guardAnswer } from "./guard.ts";
-import type { Tutor, Turn } from "./types.ts";
+import type { Tutor, Turn, UsageListener } from "./types.ts";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 
@@ -85,12 +86,15 @@ export interface ClaudeTutorOptions {
   model?: string;
   /** Appelé avant chaque lecture de page : c'est l'interface qui décide quoi en afficher. */
   onSourceRead?: (url: string) => void;
+  /** Appelé une fois par réponse, avec les tokens de tous ses allers-retours (US-1.3). */
+  onUsage?: UsageListener;
 }
 
 export class ClaudeTutor implements Tutor {
   private readonly client = new Anthropic();
   private readonly model: string;
   private readonly onSourceRead: (url: string) => void;
+  private readonly onUsage: UsageListener;
   private readonly messages: Beta.BetaMessageParam[] = [];
   /** Pages lues avec succès pendant la conversation : les seules sources que le tuteur peut citer. */
   private readonly readUrls = new Set<string>();
@@ -103,6 +107,7 @@ export class ClaudeTutor implements Tutor {
   ) {
     this.model = options.model ?? DEFAULT_MODEL;
     this.onSourceRead = options.onSourceRead ?? (() => {});
+    this.onUsage = options.onUsage ?? (() => {});
   }
 
   ask(question: string): Promise<string> {
@@ -128,8 +133,20 @@ export class ClaudeTutor implements Tutor {
     }
   }
 
-  /** Boucle d'agent : on appelle Claude, on exécute ses outils, jusqu'à la réponse finale. */
+  /** Envoie un message et signale ce qu'il a coûté, même si la réponse finit en erreur ou en refus. */
   private async send(userText: string): Promise<string> {
+    // `model` peut changer en cours de route : après un refus, le serveur bascule parfois vers un autre modèle.
+    const usage = { ...NO_USAGE, model: this.model };
+    try {
+      return await this.runAgentLoop(userText, usage);
+    } finally {
+      const { model, ...tokens } = usage;
+      this.onUsage(tokens, model);
+    }
+  }
+
+  /** Boucle d'agent : on appelle Claude, on exécute ses outils, jusqu'à la réponse finale. */
+  private async runAgentLoop(userText: string, usage: TokenUsage & { model: string }): Promise<string> {
     this.messages.push({ role: "user", content: userText });
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -145,6 +162,12 @@ export class ClaudeTutor implements Tutor {
           ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
           : {}),
       });
+
+      // Chaque aller-retour est facturé : on l'ajoute au compteur de la réponse (US-1.3).
+      const roundUsage = usageOf(response.usage);
+      usage.inputTokens += roundUsage.inputTokens;
+      usage.outputTokens += roundUsage.outputTokens;
+      usage.model = response.model; // le modèle qui a vraiment répondu, donc facturé
 
       // On garde la réponse complète (pas juste le texte) dans l'historique.
       this.messages.push({ role: "assistant", content: response.content });
@@ -187,6 +210,19 @@ export class ClaudeTutor implements Tutor {
       return { type: "tool_result", tool_use_id: call.id, content: message, is_error: true };
     }
   }
+}
+
+/**
+ * Traduit le compteur de l'API dans notre format.
+ * Les tokens lus ou écrits en cache comptent comme de l'entrée au prix normal : on n'active pas le
+ * cache, donc ils valent 0, et s'ils apparaissent un jour, l'estimation pèche par excès, pas par défaut.
+ */
+export function usageOf(apiUsage: Beta.BetaUsage): TokenUsage {
+  return {
+    inputTokens:
+      apiUsage.input_tokens + (apiUsage.cache_creation_input_tokens ?? 0) + (apiUsage.cache_read_input_tokens ?? 0),
+    outputTokens: apiUsage.output_tokens,
+  };
 }
 
 function extractText(content: Beta.BetaContentBlock[]): string {

@@ -3,7 +3,7 @@ import { RealSourceProvider } from "../sources/real.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { ClaudeTutor, resolveModel } from "../tutor/claude.ts";
 import { MockTutor } from "../tutor/mock.ts";
-import type { Tutor } from "../tutor/types.ts";
+import type { Tutor, UsageListener } from "../tutor/types.ts";
 
 /**
  * Le moteur (US-3.1) : la seule porte d'entrée du tuteur, partagée par le terminal,
@@ -12,7 +12,8 @@ import type { Tutor } from "../tutor/types.ts";
  * Chaque interface lit sa propre configuration puis la passe au moteur.
  */
 
-export type { Tutor, Turn } from "../tutor/types.ts";
+export type { Tutor, Turn, UsageListener } from "../tutor/types.ts";
+export { addUsage, formatUsage, NO_USAGE, type TokenUsage } from "../tutor/cost.ts";
 export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
 export type { DocPage, SourceProvider } from "../sources/types.ts";
 export { SUBJECTS } from "../config/subjects.ts";
@@ -32,6 +33,8 @@ export interface EngineOptions {
   sources?: SourceProvider;
   /** Appelé à chaque page lue : le terminal l'affiche, le web pourra montrer un chargement. */
   onSourceRead?: (url: string) => void;
+  /** Appelé après chaque réponse avec les tokens consommés : le terminal en affiche le coût (US-1.3). */
+  onUsage?: UsageListener;
 }
 
 /**
@@ -50,8 +53,8 @@ export function readEngineConfig(env: Record<string, string | undefined>): Engin
 export function createEngine(config: EngineConfig, options: EngineOptions = {}): Tutor {
   const sources = options.sources ?? createSourceProvider(config.sources);
   return config.llm === "claude"
-    ? new ClaudeTutor(sources, { model: config.model, onSourceRead: options.onSourceRead })
-    : new MockTutor(sources);
+    ? new ClaudeTutor(sources, { model: config.model, onSourceRead: options.onSourceRead, onUsage: options.onUsage })
+    : new MockTutor(sources, { onUsage: options.onUsage });
 }
 
 /** Crée la source de pages demandée (sans l'option d'injection). */

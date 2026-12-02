@@ -2,7 +2,8 @@ import { guessSubject, subjectsList, type Subject } from "../config/subjects.ts"
 import { MOCK_PATHS } from "../mocks/pages.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { noSourceMessage } from "./guard.ts";
-import type { Tutor, Turn } from "./types.ts";
+import { MOCK_MODEL } from "./cost.ts";
+import type { Tutor, Turn, UsageListener } from "./types.ts";
 
 /** Repère « Leçon 3/5 » dans une réponse du mock : c'est ce qui permet de reprendre un parcours. */
 const LESSON_MARK = /^\[mock\] Leçon (\d+)\//;
@@ -15,10 +16,36 @@ const PATH_DONE = "[mock] Parcours terminé";
 export class MockTutor implements Tutor {
   /** Parcours en cours : sujet + numéro de la prochaine leçon. */
   private path: { subject: Subject; next: number } | undefined;
+  private readonly onUsage: UsageListener;
 
-  constructor(private readonly sources: SourceProvider) {}
+  constructor(
+    private readonly sources: SourceProvider,
+    options: { onUsage?: UsageListener } = {},
+  ) {
+    this.onUsage = options.onUsage ?? (() => {});
+  }
 
   async ask(question: string): Promise<string> {
+    return this.reportUsage(question, await this.answer(question));
+  }
+
+  async startPath(topic: string): Promise<string> {
+    return this.reportUsage(topic, await this.openPath(topic));
+  }
+
+  /**
+   * Imite le compteur de l'API (US-1.3) : environ 4 caractères par token, au prix « mock » (gratuit).
+   * Ça permet de voir et tester l'affichage des coûts sans clé.
+   */
+  private reportUsage(sent: string, answer: string): string {
+    this.onUsage(
+      { inputTokens: Math.ceil(sent.length / 4), outputTokens: Math.ceil(answer.length / 4) },
+      MOCK_MODEL,
+    );
+    return answer;
+  }
+
+  private async answer(question: string): Promise<string> {
     if (this.path && /^(suivant|ok|continue|next)\b/i.test(question.trim())) {
       return this.nextLesson();
     }
@@ -46,7 +73,7 @@ export class MockTutor implements Tutor {
     ].join("\n");
   }
 
-  async startPath(topic: string): Promise<string> {
+  private async openPath(topic: string): Promise<string> {
     const subject = this.pathSubject(topic);
     if (!subject) {
       return `[mock] Pas de parcours pour « ${topic} ». Essaie : ${Object.keys(MOCK_PATHS).join(", ")}.`;

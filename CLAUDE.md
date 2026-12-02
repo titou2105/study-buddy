@@ -16,7 +16,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Structure
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`
-- `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/quitter`)
+- `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/details`, `/quitter`)
 - `web/` : app Next.js (workspace npm) qui importe `src/engine` ; thème généré `web/src/app/theme.css` (accent dans `docs/design.md`) ; imports de `src/` en `.ts`
 - `src/config/subjects.ts` : sujets + liste blanche des domaines officiels
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
@@ -38,8 +38,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-02 — US-3.5 livrée : onglet « Parcours » sur le web (fil gardé dans le navigateur, route `/api/path`), en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours avec le vrai Claude, puis US-2.2).
+2026-12-02 — US-1.3 livrée : coût de chaque réponse dans le terminal (`/details`) et total de la session à la sortie. Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours et les coûts avec le vrai Claude, puis US-2.2).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions

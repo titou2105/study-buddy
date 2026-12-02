@@ -189,8 +189,9 @@
         "Un cumul de la session est affiché à la sortie (`/quitter`)."
       ],
       "size": "S",
-      "status": "todo",
-      "note": "Should : coupable en cas de retard (règle de coupe du cycle)."
+      "status": "done",
+      "doneAt": "2026-12-02",
+      "note": "Should. Livrée en mock (commande /details, cumul à la sortie, tarifs Haiku/Sonnet/Opus 5.5). Les vrais chiffres de Claude seront vérifiés avec US-1.2."
     },
     {
       "id": "US-2.1",
