@@ -1,14 +1,23 @@
 import "dotenv/config";
 import { createInterface } from "node:readline/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { stdin as input, stdout as output } from "node:process";
 import {
   NO_USAGE,
   SUBJECTS,
   addUsage,
+  beginPath,
   createEngine,
   formatUsage,
   readEngineConfig,
+  recordPathTurn,
+  type Progress,
 } from "./engine/index.ts";
+import { FileProgressStore } from "./progress/file.ts";
+
+/** Hors du dépôt par défaut : la progression est personnelle et ne doit jamais finir dans git (US-6.1). */
+const PROGRESS_FILE = process.env.PROGRESS_FILE || join(homedir(), ".study-buddy", "progress.json");
 
 const HELP = `Commandes :
   <ta question>        pose une question libre
@@ -34,6 +43,24 @@ async function main(): Promise<void> {
       cost.model = model;
     },
   });
+  // Progression des parcours (US-6.1) : relue au lancement, sauvegardée après chaque réponse.
+  // Ainsi, quitter de n'importe quelle façon (même Ctrl+C) ne perd au plus que la réponse en cours.
+  const store = new FileProgressStore(PROGRESS_FILE);
+  const loaded = await store.load();
+  if (loaded.warning) console.error(`⚠️  ${loaded.warning}`);
+  let progress = loaded.progress;
+  /** Sujet du parcours en cours, ou `undefined` en mode questions libres. */
+  let activeTopic: string | undefined;
+  const persist = async (next: Progress): Promise<void> => {
+    progress = next;
+    try {
+      await store.save(progress);
+    } catch (error) {
+      // Une sauvegarde ratée ne doit pas interrompre la leçon.
+      console.error(`⚠️  Progression non sauvegardée : ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
   const rl = createInterface({ input, output });
 
   // Le bandeau affiche la config réellement utilisée (une valeur inconnue y apparaît comme « mock »).
@@ -71,9 +98,19 @@ async function main(): Promise<void> {
         console.log(SUBJECTS.map((s) => `- ${s.id} : ${s.label} (${s.allowedDomains.join(", ")})`).join("\n"));
       } else if (line.startsWith("/parcours")) {
         const topic = line.replace("/parcours", "").trim();
-        console.log(topic ? await tutor.startPath(topic) : "Précise un sujet, ex. /parcours git");
+        if (!topic) {
+          console.log("Précise un sujet, ex. /parcours git");
+        } else {
+          const answer = await tutor.startPath(topic);
+          console.log(answer);
+          const started = beginPath(progress, topic, answer, new Date());
+          activeTopic = started?.topic;
+          if (started) await persist(started.progress);
+        }
       } else {
-        console.log(await tutor.ask(line));
+        const answer = await tutor.ask(line);
+        console.log(answer);
+        if (activeTopic) await persist(recordPathTurn(progress, activeTopic, line, answer, new Date()));
       }
     } catch (error) {
       // Une erreur (réseau, clé API…) ne doit pas faire planter toute la session.

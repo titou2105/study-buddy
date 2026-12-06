@@ -78,6 +78,7 @@ Quand tu ne peux pas répondre (règle absolue : tu n'inventes rien) :
 
 Mode parcours (quand on te le demande) :
 - Propose un plan de 5 leçons progressives, puis enseigne UNE leçon à la fois.
+- Chaque leçon commence par une ligne « Leçon N/5 — <titre> » (l'application s'en sert pour sauvegarder la progression).
 - Chaque leçon : explication courte, exemple concret, une question de vérification, puis la ligne « Source : ». Attends la réponse avant de passer à la suite.`;
 }
 

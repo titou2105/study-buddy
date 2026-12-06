@@ -15,6 +15,17 @@ import type { Tutor, UsageListener } from "../tutor/types.ts";
 export type { Tutor, Turn, UsageListener } from "../tutor/types.ts";
 export { addUsage, formatUsage, NO_USAGE, type TokenUsage } from "../tutor/cost.ts";
 export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
+export {
+  beginPath,
+  emptyProgress,
+  findLesson,
+  parseProgress,
+  recordPathTurn,
+  type LoadedProgress,
+  type PathProgress,
+  type Progress,
+  type ProgressStore,
+} from "./progress.ts";
 export type { DocPage, SourceProvider } from "../sources/types.ts";
 export { SUBJECTS } from "../config/subjects.ts";
 export { structureAnswer, type StructuredAnswer } from "./answer.ts";

@@ -22,13 +22,14 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
 - `src/sources/` : interface `SourceProvider` + `mock` et `real` (fetch limité à la liste blanche)
 - `src/mocks/` : pages et parcours fictifs
+- `src/progress/` : stockage de la progression (fichier local pour le terminal) ; la logique pure est dans `src/engine/progress.ts`
 - `docs/product.md` : vision long terme et court terme (le *pourquoi*), en texte uniquement
 - `docs/cockpit/backlog.json` : **source de vérité** de tout ce qui a un id, un statut ou une date (jalons M0…M5, EPIC, US, décisions, risques), au format v1 de la skill `/cockpit`
 - `docs/cockpit/index.html` : cockpit **généré** par `build.mjs` (données intégrées), ne jamais le modifier à la main
 
 ## Variables d'environnement
 Voir `.env.example`. Ne jamais commiter `.env`.
-- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`
+- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `PROGRESS_FILE` (optionnel)
 
 ## Conventions du projet
 - Quand une US avance, mettre à jour son `status` (`todo`/`in_progress`/`done` + `doneAt`) dans `docs/cockpit/backlog.json`, ainsi que `project.updatedAt`, puis régénérer le cockpit.
@@ -38,8 +39,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-02 — US-1.3 livrée : coût de chaque réponse dans le terminal (`/details`) et total de la session à la sortie. Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours et les coûts avec le vrai Claude, puis US-2.2).
+2026-12-06 — US-6.1 livrée : le terminal sauvegarde la progression des parcours dans `~/.study-buddy/progress.json` après chaque réponse. Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours, les coûts et la ligne « Leçon N/5 » avec le vrai Claude, puis US-2.2). Côté E6 : US-6.2 (reprendre), prête après ajout de ses critères.
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions

@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-02",
+    "updatedAt": "2026-12-06",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -437,9 +437,16 @@
       "epic": "E6",
       "title": "Sauvegarder la progression en local",
       "story": "En tant que Thomas, je veux que ma progression soit enregistrée après chaque leçon, afin de ne rien perdre en quittant.",
-      "criteria": [],
+      "criteria": [
+        "En terminal, après chaque réponse du tuteur pendant un parcours, la progression (sujet, fil du parcours, dernière leçon atteinte, date) est écrite dans un fichier local hors du dépôt (~/.study-buddy/progress.json).",
+        "Quitter (/quitter, Ctrl+C, fermeture) ne perd rien : après relance, le fichier contient la dernière leçon atteinte.",
+        "Une progression par sujet : relancer /parcours git repart de zéro pour Git sans toucher aux autres sujets.",
+        "Fichier absent ou abîmé : l'app démarre normalement ; une sauvegarde qui échoue affiche un avertissement sans planter la session.",
+        "Fonctionne en mode mock sans clé API, couvert par des tests."
+      ],
       "size": "S",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-12-06"
     },
     {
       "id": "US-6.2",
