@@ -453,9 +453,16 @@
       "epic": "E6",
       "title": "Reprendre là où je m'étais arrêté",
       "story": "En tant que Thomas, je veux qu'au lancement le tuteur me propose de reprendre mon parcours, afin de repartir en 10 secondes.",
-      "criteria": [],
+      "criteria": [
+        "Au lancement, chaque parcours non terminé est affiché (sujet, leçon N/5, le plus récent en premier) avec la commande pour le reprendre",
+        "/parcours <sujet> sur un sujet déjà commencé reprend le parcours sans appel au modèle : « Reprise à la leçon N/5 » puis la dernière réponse du tuteur ; la suite complète le même fil sauvegardé",
+        "/recommencer <sujet> repart de zéro, seul moyen d'effacer une progression ; un parcours terminé (dernière leçon atteinte) n'est pas proposé et /parcours le relance du début",
+        "À la reprise, le fil renvoyé au tuteur est plafonné (plan + derniers échanges, limites PATH_LIMITS) ; le fichier garde le fil complet",
+        "Le web ne change pas (synchro web ↔ terminal : US-6.5)"
+      ],
       "size": "S",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-12-06"
     },
     {
       "id": "US-6.3",

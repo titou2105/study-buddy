@@ -1,10 +1,11 @@
 import { guessSubject } from "../config/subjects.ts";
 import type { Turn } from "../tutor/types.ts";
+import { PATH_LIMITS } from "./path.ts";
 
 /**
  * Progression des parcours (US-6.1) : fonctions pures, sans fichier ni écran.
- * Le terminal la sauvegarde sur disque après chaque réponse ; plus tard, la reprise (US-6.2)
- * et la commande /progres (US-6.3) la reliront, et Supabase (US-6.5) pourra la stocker.
+ * Le terminal la sauvegarde sur disque après chaque réponse et la relit pour reprendre (US-6.2) ;
+ * plus tard, la commande /progres (US-6.3) la relira, et Supabase (US-6.5) pourra la stocker.
  */
 
 /** Où en est un parcours sur un sujet. */
@@ -17,7 +18,7 @@ export interface PathProgress {
   currentLesson: number;
   /** Nombre de leçons du parcours, une fois connu (annoncé par « Leçon N/5 »). */
   totalLessons?: number;
-  /** Le fil complet du parcours : c'est ce que la reprise (US-6.2) rendra au tuteur. */
+  /** Le fil complet du parcours : c'est ce que la reprise (US-6.2) rend au tuteur. */
   turns: Turn[];
   /** Dates ISO (ex. 2026-12-06T20:15:00.000Z). */
   startedAt: string;
@@ -113,6 +114,50 @@ export function recordPathTurn(
     updatedAt: now.toISOString(),
   };
   return withPath(progress, path);
+}
+
+/**
+ * Reprise (US-6.2). Un parcours est terminé dès que sa dernière leçon est atteinte :
+ * on ne le propose plus à la reprise, et /parcours le relance du début.
+ */
+export function isPathFinished(path: PathProgress): boolean {
+  return path.totalLessons !== undefined && path.currentLesson >= path.totalLessons;
+}
+
+/** Parcours à proposer au lancement : non terminés, le plus récent en premier. */
+export function pathsToResume(progress: Progress): PathProgress[] {
+  return Object.values(progress.paths)
+    .filter((path) => !isPathFinished(path))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** Le parcours sauvegardé pour un sujet tapé librement (« git », « Git »…), s'il existe. */
+export function findPath(progress: Progress, topicText: string): PathProgress | undefined {
+  const subject = guessSubject(topicText);
+  return subject ? progress.paths[subject.id] : undefined;
+}
+
+/** Où en est un parcours, en une ligne : « Git — leçon 2/5 ». */
+export function describePath(path: PathProgress): string {
+  if (path.currentLesson === 0) return `${path.label} — plan affiché, leçon 1 pas encore commencée`;
+  const total = path.totalLessons ? `/${path.totalLessons}` : "";
+  return `${path.label} — leçon ${path.currentLesson}${total}`;
+}
+
+/**
+ * Le fil à rendre au tuteur pour reprendre. En mode réel, tout ce qu'on renvoie au modèle est facturé :
+ * on garde le plan (première réponse) et les derniers échanges, avec les mêmes plafonds que le web.
+ * Le fichier, lui, garde le fil complet.
+ */
+export function turnsForResume(turns: Turn[]): Turn[] {
+  const clip = (turn: Turn): Turn => ({ ...turn, text: turn.text.slice(0, PATH_LIMITS.maxTurnLength) });
+  if (turns.length <= PATH_LIMITS.maxTurns) return turns.map(clip);
+  // Le plan, puis un nombre pair de tours : la suite commence par un message de l'utilisateur
+  // et finit par une réponse du tuteur, comme l'attend la conversation.
+  const tailLength = (PATH_LIMITS.maxTurns - 1) & ~1;
+  let tail = turns.slice(-tailLength);
+  while (tail.length > 0 && tail[0].role !== "user") tail = tail.slice(1);
+  return [turns[0], ...tail].map(clip);
 }
 
 /**

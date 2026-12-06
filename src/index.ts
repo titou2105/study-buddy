@@ -9,9 +9,14 @@ import {
   addUsage,
   beginPath,
   createEngine,
+  describePath,
+  findPath,
   formatUsage,
+  isPathFinished,
+  pathsToResume,
   readEngineConfig,
   recordPathTurn,
+  turnsForResume,
   type Progress,
 } from "./engine/index.ts";
 import { FileProgressStore } from "./progress/file.ts";
@@ -21,7 +26,8 @@ const PROGRESS_FILE = process.env.PROGRESS_FILE || join(homedir(), ".study-buddy
 
 const HELP = `Commandes :
   <ta question>        pose une question libre
-  /parcours <sujet>    démarre un parcours de cours (ex. /parcours git)
+  /parcours <sujet>    démarre un parcours de cours, ou le reprend s'il est commencé (ex. /parcours git)
+  /recommencer <sujet> efface la progression du sujet et relance le parcours du début
   /sujets              liste les sujets disponibles
   /details             affiche ou masque les tokens et le coût de chaque réponse
   /quitter             quitte (affiche le coût total de la session)`;
@@ -66,6 +72,12 @@ async function main(): Promise<void> {
   // Le bandeau affiche la config réellement utilisée (une valeur inconnue y apparaît comme « mock »).
   console.log(`🎓 Study Buddy — tuteur : ${config.llm}, sources : ${config.sources}`);
   console.log(HELP);
+  // Reprise (US-6.2) : on rappelle les parcours en cours, avec la commande pour repartir en 10 secondes.
+  const unfinished = pathsToResume(progress);
+  if (unfinished.length > 0) {
+    console.log("\n📌 Parcours en cours :");
+    for (const path of unfinished) console.log(`  - ${describePath(path)} → /parcours ${path.topic}`);
+  }
 
   // L'entrée peut se fermer pendant qu'on attend une réponse (Ctrl+D, ou lignes envoyées
   // d'un coup puis fin du flux) : afficher l'invite sur un readline fermé ferait planter l'app.
@@ -96,11 +108,23 @@ async function main(): Promise<void> {
         console.log(details ? "Détails activés : tokens et coût après chaque réponse." : "Détails masqués.");
       } else if (line === "/sujets") {
         console.log(SUBJECTS.map((s) => `- ${s.id} : ${s.label} (${s.allowedDomains.join(", ")})`).join("\n"));
-      } else if (line.startsWith("/parcours")) {
-        const topic = line.replace("/parcours", "").trim();
+      } else if (line.startsWith("/parcours") || line.startsWith("/recommencer")) {
+        const command = line.startsWith("/parcours") ? "/parcours" : "/recommencer";
+        const topic = line.slice(command.length).trim();
+        const saved = command === "/parcours" ? findPath(progress, topic) : undefined;
         if (!topic) {
-          console.log("Précise un sujet, ex. /parcours git");
+          console.log(`Précise un sujet, ex. ${command} git`);
+        } else if (saved && !isPathFinished(saved)) {
+          // Sujet déjà commencé : on reprend au lieu d'effacer, sans appel au modèle.
+          tutor.resumePath(saved.topic, turnsForResume(saved.turns));
+          activeTopic = saved.topic;
+          console.log(`↩️  Reprise : ${describePath(saved)} (pour repartir de zéro : /recommencer ${saved.topic})\n`);
+          console.log(saved.turns.at(-1)?.text ?? "");
         } else {
+          // Nouveau sujet, parcours terminé, ou /recommencer : on repart du début (l'ancien fil est remplacé).
+          if (saved) console.log(`Parcours ${saved.label} déjà terminé : on repart du début.`);
+          // Si le tuteur échoue, les messages suivants ne doivent pas s'ajouter à l'ancien parcours.
+          activeTopic = undefined;
           const answer = await tutor.startPath(topic);
           console.log(answer);
           const started = beginPath(progress, topic, answer, new Date());

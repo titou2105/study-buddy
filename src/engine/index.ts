@@ -17,10 +17,15 @@ export { addUsage, formatUsage, NO_USAGE, type TokenUsage } from "../tutor/cost.
 export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
 export {
   beginPath,
+  describePath,
   emptyProgress,
   findLesson,
+  findPath,
+  isPathFinished,
   parseProgress,
+  pathsToResume,
   recordPathTurn,
+  turnsForResume,
   type LoadedProgress,
   type PathProgress,
   type Progress,

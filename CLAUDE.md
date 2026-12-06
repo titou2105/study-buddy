@@ -38,9 +38,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-<!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-06 — US-6.1 livrée : le terminal sauvegarde la progression des parcours dans `~/.study-buddy/progress.json` après chaque réponse. Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours, les coûts et la ligne « Leçon N/5 » avec le vrai Claude, puis US-2.2). Côté E6 : US-6.2 (reprendre), prête après ajout de ses critères.
+2026-12-06 — US-6.2 livrée : au lancement, le terminal liste les parcours en cours ; `/parcours <sujet>` reprend là où on s'était arrêté, `/recommencer <sujet>` repart de zéro. Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
+Prochaine étape : US-1.1 dès que la clé API existe (puis US-1.2, qui vérifiera aussi la reprise de parcours, les coûts et la ligne « Leçon N/5 » avec le vrai Claude, puis US-2.2). Côté E6 : US-6.3 (/progres), à préciser (critères).
 Blocages : Thomas crée la clé API avec limite de dépense (M1 au 03/12). À trancher : D1 (dépôt public ?) avant US-4.1 ; jalon M4 vide.
 
 ## Décisions

@@ -6,7 +6,21 @@ import { describe, it } from "node:test";
 import { FileProgressStore } from "../progress/file.ts";
 import { MockSourceProvider } from "../sources/mock.ts";
 import { MockTutor } from "../tutor/mock.ts";
-import { beginPath, emptyProgress, findLesson, parseProgress, recordPathTurn, type Progress } from "./progress.ts";
+import { PATH_LIMITS } from "./path.ts";
+import {
+  beginPath,
+  describePath,
+  emptyProgress,
+  findLesson,
+  findPath,
+  isPathFinished,
+  parseProgress,
+  pathsToResume,
+  recordPathTurn,
+  turnsForResume,
+  type Progress,
+} from "./progress.ts";
+import type { Turn } from "../tutor/types.ts";
 
 const NOW = new Date("2026-12-06T20:00:00.000Z");
 const LATER = new Date("2026-12-06T20:05:00.000Z");
@@ -103,5 +117,57 @@ describe("Sauvegarde dans un fichier local (US-6.1)", () => {
     const backups = (await readdir(dir)).filter((name) => name.startsWith("progress.json.abime-"));
     assert.equal(backups.length, 1);
     assert.equal(await readFile(join(dir, backups[0]), "utf8"), "{ pas du json");
+  });
+});
+
+describe("Reprise d'un parcours (US-6.2)", () => {
+  it("propose les parcours non terminés, le plus récent en premier", async () => {
+    let progress = await playPath("git", 2);
+    progress = await playPath("aws", 1, progress);
+    // AWS a été joué après Git : on le rajeunit à la main pour vérifier le tri.
+    progress.paths.aws.updatedAt = "2026-12-07T08:00:00.000Z";
+    assert.deepEqual(
+      pathsToResume(progress).map((p) => p.topic),
+      ["aws", "git"],
+    );
+    assert.equal(describePath(progress.paths.git), "Git et workflow développeur — leçon 2/5");
+    assert.match(describePath((await playPath("git", 0)).paths.git), /plan affiché/);
+  });
+
+  it("considère un parcours terminé dès la dernière leçon atteinte", async () => {
+    const progress = await playPath("git", 5);
+    assert.equal(isPathFinished(progress.paths.git), true);
+    assert.deepEqual(pathsToResume(progress), []);
+    assert.equal(isPathFinished((await playPath("git", 4)).paths.git), false);
+  });
+
+  it("retrouve un parcours à partir du sujet tapé librement", async () => {
+    const progress = await playPath("git", 1);
+    assert.equal(findPath(progress, "Git")?.topic, "git");
+    assert.equal(findPath(progress, "aws"), undefined);
+    assert.equal(findPath(progress, "cuisine"), undefined);
+  });
+
+  it("reprend le mock à la leçon suivante, sans repasser par le plan", async () => {
+    const progress = await playPath("git", 2);
+    const tutor = new MockTutor(new MockSourceProvider());
+    tutor.resumePath("git", turnsForResume(progress.paths.git.turns));
+    assert.match(await tutor.ask("suivant"), /Leçon 3\/5/);
+  });
+
+  it("plafonne le fil renvoyé au tuteur : le plan + les derniers échanges", () => {
+    const turns: Turn[] = [{ role: "tutor", text: "plan" }];
+    for (let i = 1; i <= 30; i++) {
+      turns.push({ role: "user", text: `question ${i}` }, { role: "tutor", text: `réponse ${i}`.padEnd(9000, ".") });
+    }
+    const kept = turnsForResume(turns);
+    assert.ok(kept.length <= PATH_LIMITS.maxTurns);
+    assert.equal(kept[0].text, "plan");
+    assert.equal(kept[1].role, "user");
+    assert.equal(kept.at(-1)?.role, "tutor");
+    assert.match(kept.at(-1)!.text, /^réponse 30/);
+    assert.ok(kept.every((t) => t.text.length <= PATH_LIMITS.maxTurnLength));
+    // Le fil d'origine (celui du fichier) n'est pas modifié.
+    assert.equal(turns.length, 61);
   });
 });

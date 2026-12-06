@@ -125,9 +125,13 @@ export class ClaudeTutor implements Tutor {
    * Les appels d'outils passés ne sont pas rejoués et `readUrls` reste vide : l'historique vient du
    * navigateur, on ne lui fait pas confiance pour dire quelles pages ont été lues. Pour citer une
    * page, le tuteur devra donc la relire pendant ce tour-ci.
+   * La conversation repart de ce fil seul : dans le terminal, le même tuteur sert toute la session,
+   * et garder les échanges précédents ferait payer deux fois les mêmes tokens (US-6.2).
    */
   resumePath(topic: string, history: Turn[]): void {
     this.inPath = true;
+    this.messages.length = 0;
+    this.readUrls.clear();
     this.messages.push({ role: "user", content: pathRequest(topic) });
     for (const turn of history) {
       this.messages.push({ role: turn.role === "tutor" ? "assistant" : "user", content: turn.text });
