@@ -468,11 +468,28 @@
       "id": "US-6.3",
       "epic": "E6",
       "title": "Voir ma progression",
-      "story": "En tant que Thomas, je veux une commande /progres, afin de voir mes parcours, mes leçons faites et mon taux de réussite.",
+      "story": "En tant que Thomas, je veux une commande /progres, afin de voir mes parcours et mes leçons faites.",
+      "criteria": [
+        "/progres liste chaque parcours sauvegardé, le plus récent en premier : sujet, leçon N/5 (ou « plan affiché »), statut en cours ou terminé, date de dernière activité",
+        "Une ligne de total : nombre de parcours, de leçons vues (leçons atteintes) et de parcours terminés",
+        "Sans progression, /progres affiche « Aucun parcours pour l'instant » et la commande pour en démarrer un (/parcours git)",
+        "Aucun appel au modèle, fonctionne en mode mock, couvert par des tests",
+        "/progres figure dans l'aide du terminal et dans le README"
+      ],
+      "size": "S",
+      "status": "done",
+      "doneAt": "2026-12-06",
+      "note": "Should : coupable en cas de retard (règle de coupe du cycle). Taux de réussite sorti du périmètre : US-6.6."
+    },
+    {
+      "id": "US-6.6",
+      "epic": "E6",
+      "title": "Noter mes réponses",
+      "story": "En tant que Thomas, je veux que le tuteur note mes réponses aux questions de vérification, afin de voir mon taux de réussite dans /progres.",
       "criteria": [],
       "size": "S",
       "status": "todo",
-      "note": "Should : coupable en cas de retard (règle de coupe du cycle)."
+      "note": "Could : sortie de l'US-6.3. Piste : une ligne fixe « Ta réponse : ✅ juste / ❌ à revoir » en tête de leçon, lue comme « Leçon N/5 ». À vérifier avec le vrai Claude (après US-1.1). Sert aussi la révision espacée (US-6.4)."
     },
     {
       "id": "US-6.4",
@@ -611,6 +628,21 @@
       ],
       "decision": "Oui : le web aura un mode parcours dès le cycle 1. US-3.2 reste « une question = une réponse » ; le parcours fait l'objet de l'US-3.5 (historique stocké dans le navigateur par défaut, gratuit).",
       "date": "2026-11-30"
+    },
+    {
+      "id": "D10",
+      "question": "/progres doit-il afficher un taux de réussite, alors que les réponses aux questions de vérification ne sont pas notées ?",
+      "status": "decided",
+      "options": [
+        "Reporter : /progres sans taux, nouvelle US pour noter les réponses",
+        "Mesurer tout de suite avec une ligne « ✅ juste / ❌ à revoir » écrite par le tuteur"
+      ],
+      "related": [
+        "US-6.3",
+        "US-6.6"
+      ],
+      "decision": "Reporter. US-6.3 affiche parcours et leçons ; la notation des réponses devient l'US-6.6, à vérifier avec le vrai Claude (le prompt change) et utile à la révision espacée (US-6.4).",
+      "date": "2026-12-06"
     }
   ],
   "risks": [

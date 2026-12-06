@@ -7,6 +7,7 @@ A terminal AI tutor that answers questions and builds step-by-step learning path
 ## Features
 - Ask anything about a supported subject (Git, AWS, maths, history): the agent reads the relevant official page, explains it simply and cites the URL.
 - `/parcours <subject>`: switch to a guided course of 5 progressive lessons, one at a time, with check questions. In the terminal, progress is saved locally: run `/parcours <subject>` again to resume where you left off, or `/recommencer <subject>` to start over.
+- `/progres` (terminal): see all your learning paths at a glance, with the lesson reached, last activity date and a total.
 - Domain allowlist: the agent can only read pages from approved official sites (`src/config/subjects.ts`).
 - Fully runnable offline in **mock mode**, no API key required.
 

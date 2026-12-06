@@ -5,7 +5,7 @@ import { PATH_LIMITS } from "./path.ts";
 /**
  * Progression des parcours (US-6.1) : fonctions pures, sans fichier ni écran.
  * Le terminal la sauvegarde sur disque après chaque réponse et la relit pour reprendre (US-6.2) ;
- * plus tard, la commande /progres (US-6.3) la relira, et Supabase (US-6.5) pourra la stocker.
+ * la commande /progres (US-6.3) en fait le bilan, et plus tard Supabase (US-6.5) pourra la stocker.
  */
 
 /** Où en est un parcours sur un sujet. */
@@ -142,6 +142,31 @@ export function describePath(path: PathProgress): string {
   if (path.currentLesson === 0) return `${path.label} — plan affiché, leçon 1 pas encore commencée`;
   const total = path.totalLessons ? `/${path.totalLessons}` : "";
   return `${path.label} — leçon ${path.currentLesson}${total}`;
+}
+
+/**
+ * Le bilan affiché par /progres (US-6.3) : tous les parcours, le plus récent en premier, puis un total.
+ * Une « leçon vue » est une leçon atteinte (on ne sait pas encore noter les réponses : US-6.6).
+ * `timeZone` sert aux tests ; par défaut, la date suit le fuseau de l'ordinateur.
+ */
+export function formatProgressReport(progress: Progress, timeZone?: string): string {
+  const paths = Object.values(progress.paths).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  if (paths.length === 0) return "Aucun parcours pour l'instant. Pour en démarrer un : /parcours git";
+
+  const lines = paths.map((path) => {
+    const status = isPathFinished(path) ? "terminé" : `en cours → /parcours ${path.topic}`;
+    const date = new Date(path.updatedAt).toLocaleDateString("fr-FR", { timeZone });
+    return `  - ${describePath(path)} · dernière activité le ${date} · ${status}`;
+  });
+  const lessons = paths.reduce((sum, path) => sum + path.currentLesson, 0);
+  const finished = paths.filter(isPathFinished).length;
+  const total = `Total : ${plural(paths.length, "parcours", "parcours")}, ${plural(lessons, "leçon vue", "leçons vues")}, ${plural(finished, "terminé", "terminés")}.`;
+  return ["📊 Ta progression :", ...lines, total].join("\n");
+}
+
+/** « 1 leçon vue », « 3 leçons vues » (0 prend le singulier en français). */
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count > 1 ? many : one}`;
 }
 
 /**

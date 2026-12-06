@@ -13,6 +13,7 @@ import {
   emptyProgress,
   findLesson,
   findPath,
+  formatProgressReport,
   isPathFinished,
   parseProgress,
   pathsToResume,
@@ -169,5 +170,37 @@ describe("Reprise d'un parcours (US-6.2)", () => {
     assert.ok(kept.every((t) => t.text.length <= PATH_LIMITS.maxTurnLength));
     // Le fil d'origine (celui du fichier) n'est pas modifié.
     assert.equal(turns.length, 61);
+  });
+});
+
+describe("bilan /progres (US-6.3)", () => {
+  it("invite à démarrer un parcours quand il n'y en a aucun", () => {
+    assert.equal(formatProgressReport(emptyProgress()), "Aucun parcours pour l'instant. Pour en démarrer un : /parcours git");
+  });
+
+  it("liste les parcours du plus récent au plus ancien, avec statut, date et total", async () => {
+    let progress = await playPath("git", 2);
+    progress = await playPath("aws", 5, progress);
+    progress = await playPath("maths", 0, progress);
+    // Dates distinctes : AWS le plus récent, puis Git, puis maths (plan seulement).
+    progress.paths.aws.updatedAt = "2026-12-07T10:00:00.000Z";
+    progress.paths.git.updatedAt = "2026-12-06T23:30:00.000Z";
+    progress.paths.maths.updatedAt = "2026-12-01T08:00:00.000Z";
+
+    const lines = formatProgressReport(progress, "UTC").split("\n");
+    assert.deepEqual(lines, [
+      "📊 Ta progression :",
+      `  - ${progress.paths.aws.label} — leçon 5/5 · dernière activité le 07/12/2026 · terminé`,
+      `  - ${progress.paths.git.label} — leçon 2/5 · dernière activité le 06/12/2026 · en cours → /parcours git`,
+      `  - ${progress.paths.maths.label} — plan affiché, leçon 1 pas encore commencée · dernière activité le 01/12/2026 · en cours → /parcours maths`,
+      "Total : 3 parcours, 7 leçons vues, 1 terminé.",
+    ]);
+  });
+
+  it("affiche la date dans le fuseau demandé", async () => {
+    const progress = await playPath("git", 1);
+    progress.paths.git.updatedAt = "2026-12-06T23:30:00.000Z";
+    assert.match(formatProgressReport(progress, "Europe/Paris"), /le 07\/12\/2026/);
+    assert.match(formatProgressReport(progress, "UTC"), /Total : 1 parcours, 1 leçon vue, 0 terminé\./);
   });
 });

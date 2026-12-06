@@ -11,6 +11,7 @@ import {
   createEngine,
   describePath,
   findPath,
+  formatProgressReport,
   formatUsage,
   isPathFinished,
   pathsToResume,
@@ -28,6 +29,7 @@ const HELP = `Commandes :
   <ta question>        pose une question libre
   /parcours <sujet>    démarre un parcours de cours, ou le reprend s'il est commencé (ex. /parcours git)
   /recommencer <sujet> efface la progression du sujet et relance le parcours du début
+  /progres             affiche tes parcours, leçon atteinte et date de dernière activité
   /sujets              liste les sujets disponibles
   /details             affiche ou masque les tokens et le coût de chaque réponse
   /quitter             quitte (affiche le coût total de la session)`;
@@ -108,6 +110,10 @@ async function main(): Promise<void> {
         console.log(details ? "Détails activés : tokens et coût après chaque réponse." : "Détails masqués.");
       } else if (line === "/sujets") {
         console.log(SUBJECTS.map((s) => `- ${s.id} : ${s.label} (${s.allowedDomains.join(", ")})`).join("\n"));
+      } else if (line === "/progres" || line === "/progrès") {
+        // Lecture seule de la progression déjà en mémoire : aucun appel au modèle (US-6.3).
+        // Avec accent aussi : sinon la commande partirait au modèle comme une question (payante en réel).
+        console.log(formatProgressReport(progress));
       } else if (line.startsWith("/parcours") || line.startsWith("/recommencer")) {
         const command = line.startsWith("/parcours") ? "/parcours" : "/recommencer";
         const topic = line.slice(command.length).trim();

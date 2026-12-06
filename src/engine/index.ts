@@ -21,6 +21,7 @@ export {
   emptyProgress,
   findLesson,
   findPath,
+  formatProgressReport,
   isPathFinished,
   parseProgress,
   pathsToResume,
