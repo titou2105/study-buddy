@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-06",
+    "updatedAt": "2026-12-12",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -18,7 +18,7 @@
       "id": "M1",
       "title": "Fiable et mesuré",
       "goal": "Claude réel (Haiku), jeu de test, juge de fidélité, rapport publié.",
-      "targetDate": "2026-12-03",
+      "targetDate": "2026-12-20",
       "estimate": "Cycle 1, semaines S1 à S3"
     },
     {
@@ -164,7 +164,7 @@
       ],
       "size": "S",
       "status": "in_progress",
-      "note": "2026-11-15 : partie code faite (Haiku par défaut, CLAUDE_MODEL vide géré, .env ignoré vérifié, .env.example à jour). Reste : la clé API avec limite de dépense, à créer par Thomas avant US-1.2."
+      "note": "2026-11-15 : partie code faite (Haiku par défaut, CLAUDE_MODEL vide géré, .env ignoré vérifié, .env.example à jour). Reste : la clé API avec limite de dépense, à créer par Thomas avant US-1.2. 2026-12-12 : en attente de l'achat de crédits (5 $ prépayés, recharge auto désactivée = plafond)."
     },
     {
       "id": "US-1.2",
@@ -271,7 +271,7 @@
       "criteria": [],
       "size": "S",
       "status": "todo",
-      "note": "Could : plus tard, si le temps le permet."
+      "note": "Could : plus tard, si le temps le permet. 2026-12-12 : coupée du périmètre de M1 (règle de coupe), ne bloque pas sa clôture."
     },
     {
       "id": "US-2.7",
@@ -536,11 +536,13 @@
     {
       "id": "D1",
       "question": "Rendre le dépôt GitHub public pour le portfolio ?",
-      "status": "open",
+      "status": "decided",
       "options": [
         "Public avant le README",
         "Privé, démo et rapport seulement"
       ],
+      "decision": "Public, mais seulement après le README en anglais (US-4.1) et un audit des secrets sur tout l'historique git (agent auditeur). Le code et le jeu de test visibles prouvent la promesse « ne t'invente rien, le prouve ».",
+      "date": "2026-12-12",
       "related": [
         "US-4.1"
       ]
