@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-12",
+    "updatedAt": "2026-12-13",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -392,7 +392,9 @@
         "Décision prise sur la visibilité du dépôt (public ou privé)."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "done",
+      "doneAt": "2026-12-13",
+      "note": "2026-12-13 : README refait en anglais (pitch, capture docs/images/demo.png prise sur la démo Vercel, schéma Mermaid, score mock présenté comme tel avec lien vers le rapport). Parcours clone → npm install → npm run setup → npm start testé sur un clone neuf : 97 s jusqu'à la première réponse, sans clé. Visibilité : D1 (public après l'audit des secrets, action à part). À mettre à jour quand l'eval réelle remplacera le rapport mock."
     },
     {
       "id": "US-4.2",

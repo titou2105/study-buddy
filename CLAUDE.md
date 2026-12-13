@@ -38,9 +38,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-12 — M1 reporté au 20/12 (US-2.6 coupée du jalon). D1 tranchée : dépôt public après US-4.1 et un audit des secrets. Dernière livraison : US-6.3 (`/progres`). Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-US-2.2 (juge) et US-2.3 (rapport `docs/reliability-report.md`, `npm run eval -- --report`) livrées en mock ; restent à passer avec le vrai Haiku.
-Prochaine étape : dès que la clé a du crédit, US-1.1, US-1.2 (vérifie aussi parcours, coûts, « Leçon N/5 »), puis eval réelle qui clôt US-2.2 et US-2.3 → M1. Côté E6 : US-6.6 (D10).
+2026-12-13 — M1 prévu le 20/12. Dernière livraison : US-4.1 (README anglais, capture, schéma). Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
+US-2.2 (juge) et US-2.3 (rapport `docs/reliability-report.md`) livrées en mock ; restent à passer avec le vrai Haiku (puis mettre à jour le score dans le README).
+Prochaine étape : audit des secrets (agent `auditeur`) puis dépôt public sur accord de Thomas (D1). Dès que la clé a du crédit : US-1.1, US-1.2, eval réelle → M1. Côté E6 : US-6.6 (D10).
 Blocages : Thomas achète 5 $ de crédits (recharge auto désactivée) et colle la clé dans `.env`. Jalon M4 vide.
 
 ## Décisions
