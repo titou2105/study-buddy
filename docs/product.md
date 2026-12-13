@@ -77,7 +77,7 @@ Chaque réponse cite une source de confiance, un jeu de test public mesure la fi
 
 ### Critères de succès
 - [ ] Le vrai tuteur (Haiku) répond en terminal et en ligne, avec ses sources.
-- [ ] Le jeu de test tourne en une commande et produit un rapport lisible, publié.
+- [ ] Le jeu de test tourne en une commande et produit un rapport lisible, publié : [`docs/reliability-report.md`](https://github.com/titou2105/study-buddy/blob/main/docs/reliability-report.md) (`npm run eval -- --report`, en mock pour l'instant).
 - [ ] La démo est en ligne (URL publique), d'abord en mock puis en réel avec quota.
 - [ ] Coût total de la période : moins de 5 $.
 - [ ] README en anglais avec lien de démo, rapport de fiabilité et cockpit.

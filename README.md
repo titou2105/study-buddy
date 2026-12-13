@@ -11,6 +11,10 @@ A terminal AI tutor that answers questions and builds step-by-step learning path
 - Domain allowlist: the agent can only read pages from approved official sites (`src/config/subjects.ts`).
 - Fully runnable offline in **mock mode**, no API key required.
 
+## Reliability
+Every change can be measured with `npm run eval`: 20 reference questions, automatic checks (sources cited, allowlisted and actually read) and a second model that judges whether each answer is faithful to the pages it cites.
+`npm run eval -- --report` writes the published report: **[docs/reliability-report.md](docs/reliability-report.md)** (currently a mock run; the real Claude run will replace it).
+
 ## Stack
 TypeScript · Node.js · Next.js + Tailwind CSS + shadcn/ui (web) · [Claude API](https://platform.claude.com) (`@anthropic-ai/sdk`, tool use)
 

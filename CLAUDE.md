@@ -10,7 +10,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Commandes
 - Tout vérifier : `npm run check` (types + lint + tests, terminal et web ; lancé aussi par la CI GitHub à chaque push)
-- Lancer : `npm start` (terminal) · `npm run web` (web, http://localhost:3000) · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app)
+- Lancer : `npm start` (terminal) · `npm run web` (web, http://localhost:3000) · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app ; `-- --report` écrit `docs/reliability-report.md`)
 - Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
 
@@ -39,8 +39,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-12 — M1 reporté au 20/12 (US-2.6 coupée du jalon). D1 tranchée : dépôt public après US-4.1 et un audit des secrets. Dernière livraison : US-6.3 (`/progres`). Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-US-2.2 : juge de fidélité livré en mock dans `npm run eval` (reste la vérif avec le vrai Haiku).
-Prochaine étape : dès que la clé a du crédit, US-1.1, US-1.2 (vérifie aussi parcours, coûts, « Leçon N/5 ») et clôture d'US-2.2 ; sinon US-2.3 en mock. Côté E6 : US-6.6 (D10).
+US-2.2 (juge) et US-2.3 (rapport `docs/reliability-report.md`, `npm run eval -- --report`) livrées en mock ; restent à passer avec le vrai Haiku.
+Prochaine étape : dès que la clé a du crédit, US-1.1, US-1.2 (vérifie aussi parcours, coûts, « Leçon N/5 »), puis eval réelle qui clôt US-2.2 et US-2.3 → M1. Côté E6 : US-6.6 (D10).
 Blocages : Thomas achète 5 $ de crédits (recharge auto désactivée) et colle la clé dans `.env`. Jalon M4 vide.
 
 ## Décisions
