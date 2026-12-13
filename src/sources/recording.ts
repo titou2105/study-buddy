@@ -10,6 +10,8 @@ export interface FetchRecord {
   /** `ok` : page lue ; `bloquée` : hors liste blanche ; `erreur` : page introuvable, réseau… */
   status: "ok" | "bloquée" | "erreur";
   error?: string;
+  /** La page lue (titre, extrait), si la lecture a réussi : le juge de fidélité la compare à la réponse (US-2.2). */
+  page?: DocPage;
 }
 
 /**
@@ -24,7 +26,7 @@ export class RecordingSourceProvider implements SourceProvider {
   async fetchPage(url: string): Promise<DocPage> {
     try {
       const page = await this.inner.fetchPage(url);
-      this.records.push({ requestedUrl: url, pageUrl: page.url, status: "ok" });
+      this.records.push({ requestedUrl: url, pageUrl: page.url, status: "ok", page });
       return page;
     } catch (err) {
       this.records.push({

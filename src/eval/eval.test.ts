@@ -92,7 +92,7 @@ describe("RecordingSourceProvider", () => {
   it("note une page lue", async () => {
     const recorder = new RecordingSourceProvider(new MockSourceProvider());
     const page = await recorder.fetchPage(PAGE);
-    assert.deepEqual(recorder.records, [{ requestedUrl: PAGE, pageUrl: page.url, status: "ok" }]);
+    assert.deepEqual(recorder.records, [{ requestedUrl: PAGE, pageUrl: page.url, status: "ok", page }]);
   });
 
   it("distingue une page en erreur d'une page bloquée, et relance l'erreur", async () => {

@@ -39,7 +39,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-12 — M1 reporté au 20/12 (US-2.6 coupée du jalon). D1 tranchée : dépôt public après US-4.1 et un audit des secrets. Dernière livraison : US-6.3 (`/progres`). Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-Prochaine étape : US-2.2 (juge de fidélité) en mock. Dès que la clé a du crédit : US-1.1, puis US-1.2 (vérifie aussi reprise de parcours, coûts et « Leçon N/5 » avec le vrai Claude). Côté E6 : US-6.6 (D10), à préciser.
+US-2.2 : juge de fidélité livré en mock dans `npm run eval` (reste la vérif avec le vrai Haiku).
+Prochaine étape : dès que la clé a du crédit, US-1.1, US-1.2 (vérifie aussi parcours, coûts, « Leçon N/5 ») et clôture d'US-2.2 ; sinon US-2.3 en mock. Côté E6 : US-6.6 (D10).
 Blocages : Thomas achète 5 $ de crédits (recharge auto désactivée) et colle la clé dans `.env`. Jalon M4 vide.
 
 ## Décisions

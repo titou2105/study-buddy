@@ -219,7 +219,8 @@
         "Thomas relit 5 notes au hasard pour vérifier que le juge est fiable."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "in_progress",
+      "note": "2026-12-12 : juge livré en mock (src/judge, branché dans npm run eval, JUDGE_MODEL). Reste, avec crédit API : passer npm run eval en LLM_PROVIDER=claude, vérifier le coût, et Thomas relit 5 notes au hasard."
     },
     {
       "id": "US-2.3",
