@@ -235,8 +235,9 @@
         "Le cockpit et le README y renvoient."
       ],
       "size": "S",
-      "status": "in_progress",
-      "note": "2026-12-13 : livré en mock (npm run eval -- --report écrit docs/reliability-report.md, bandeau « mock » ; liens dans le README et l'onglet Vision). Reste : régénérer le rapport avec le vrai Haiku et le commiter."
+      "status": "done",
+      "note": "2026-12-13 : livré en mock (npm run eval -- --report écrit docs/reliability-report.md, bandeau « mock » ; liens dans le README et l'onglet Vision). Reste : régénérer le rapport avec le vrai Haiku et le commiter. 2026-12-14 : rapport régénéré avec le vrai Haiku et les vraies sources (20/20, 12 fidèle / 6 partielle, ≈ 0,05 $), score réel dans le README.",
+      "doneAt": "2026-12-14"
     },
     {
       "id": "US-2.4",

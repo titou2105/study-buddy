@@ -18,7 +18,7 @@ Study Buddy answers questions (Git first, then AWS, maths, history) using only *
 ## Reliability
 `npm run eval` runs **20 reference questions** with automatic checks (at least one source cited, every source on the allowlist, every cited page actually read) and a second model that judges whether each answer is faithful to the pages it cites.
 
-**Current score: mock run only, not a real measurement yet.** The latest report shows 20/20 automatic checks passed and 18 answers judged faithful (the 2 off-topic questions, which the tutor must refuse, are not judged), but the tutor and the judge were offline stand-ins: it proves the test mechanics, not the tutor's quality. The real run with Claude will replace it.
+**Current score (real run, 2026-12-14, Claude Haiku 5.5 on the live official sites): 20/20 automatic checks passed; 12 answers judged faithful, 6 partial, 0 unfaithful** (the 2 off-topic questions, which the tutor must refuse, are not judged). The whole run cost about **$0.05**. A human review of 5 random verdicts found the "faithful" ones sound and some "partial" ones too strict, so the judge tends to underrate rather than overrate. Known gap: the tutor sometimes guesses deep links that do not exist (18 pages returned an error), which the next iterations will fix.
 
 Full report: **[docs/reliability-report.md](docs/reliability-report.md)** (regenerate it with `npm run eval -- --report`).
 
@@ -68,4 +68,4 @@ Switch to real mode in `.env`:
 The web app (`web/`) is deployed on Vercel (Hobby, free): every push to `main` redeploys the demo. No environment variable is set there, so it always runs in mock mode.
 
 ## Roadmap
-Real Claude run of the reliability report · real tutor online with a daily quota · learning paths that adapt when you get an answer wrong · more subjects
+Fewer broken deep links and a better-calibrated judge · real tutor online with a daily quota · learning paths that adapt when you get an answer wrong · more subjects
