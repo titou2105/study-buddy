@@ -312,6 +312,35 @@
       "note": "Ajoutée le 2026-11-14 par l'harmonisation des vérifications (le projet n'a aucun test). Complète le jeu de test de fiabilité de cet EPIC, sans le remplacer. Priorité à trancher."
     },
     {
+      "id": "US-2.9",
+      "epic": "E2",
+      "title": "Juge qui sanctionne l'invention, pas l'oubli",
+      "story": "En tant que Thomas, je veux un juge qui note ce que le tuteur invente et pas ce qu'il oublie, avec une note cohérente avec sa justification, afin que le score de fiabilité soit juste.",
+      "criteria": [
+        "Le prompt du juge précise qu'un oubli ou un détail absent de la réponse ne fait pas baisser la note ; seule une affirmation non appuyée par la page la fait baisser.",
+        "La note découle de la justification : « partielle » ou « infidèle » seulement si la justification cite au moins une affirmation non appuyée.",
+        "Les cas de la relecture du 2026-12-14 (conflit de merge, causes de 14-18) sont rejugés et ne sont plus « partielle » à tort.",
+        "Le rapport et le score du README sont régénérés avec le vrai Haiku."
+      ],
+      "size": "S",
+      "status": "todo",
+      "note": "Issue de la relecture de 5 notes du juge (US-2.2, 2026-12-14) : « fidèle » fiable, « partielle » trop sévère ou incohérente."
+    },
+    {
+      "id": "US-2.10",
+      "epic": "E2",
+      "title": "Ne plus deviner des adresses de pages",
+      "story": "En tant que Thomas, je veux que le tuteur n'ouvre que des pages qui existent, afin qu'il ne rate pas une réponse (ex. .gitignore) parce qu'il a deviné une adresse.",
+      "criteria": [
+        "Le tuteur trouve les pages précises en suivant les liens de pages déjà lues (sommaire du livre Pro Git FR, par exemple), au lieu de construire une adresse.",
+        "Sur `npm run eval` en réel, les pages en erreur passent de 18 à 3 au plus.",
+        "La question sur .gitignore obtient une réponse sourcée."
+      ],
+      "size": "M",
+      "status": "todo",
+      "note": "Eval réelle du 2026-12-14 : 18 pages en erreur, surtout des adresses du livre Pro Git FR devinées par le tuteur. Proche du critère « page plus précise » de l'US-1.2."
+    },
+    {
       "id": "US-3.1",
       "epic": "E3",
       "title": "Architecture terminal + web",
