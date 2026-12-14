@@ -40,8 +40,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 ## Où on en est
 2026-12-14 — M1 prévu le 20/12. Dépôt public `titou2105/study-buddy` (historique nettoyé, D11 ; ancien = `study-buddy-archive`, privé). Clé API en place (5 $ prépayés).
 Livrées : US-1.1, US-2.2, US-2.3 avec le vrai Haiku (20/20, 12 fidèle / 6 partielle, ≈ 0,05 $ le passage).
-Prochaine étape : US-1.2 (vrai tuteur) ; à cadrer : 18 liens profonds en 404 devinés par le tuteur, juge trop sévère sur « partielle ». Côté E6 : US-6.6 (D10).
-Blocages : Vercel ne déploie pas depuis le nouveau dépôt (rebranchement à vérifier par Thomas). Jalon M4 vide.
+Prochaine étape : US-1.2 (vrai tuteur, dernière US de M1). Ensuite US-2.9 (juge : invention, pas oubli) et US-2.10 (adresses devinées). Côté E6 : US-6.6 (D10).
+Blocages : aucun. Vercel rebranché sur le nouveau dépôt. Jalon M4 vide.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
