@@ -163,8 +163,9 @@
         "`.env.example` est à jour, sans valeur réelle."
       ],
       "size": "S",
-      "status": "in_progress",
-      "note": "2026-11-15 : partie code faite (Haiku par défaut, CLAUDE_MODEL vide géré, .env ignoré vérifié, .env.example à jour). Reste : la clé API avec limite de dépense, à créer par Thomas avant US-1.2. 2026-12-12 : en attente de l'achat de crédits (5 $ prépayés, recharge auto désactivée = plafond)."
+      "status": "done",
+      "note": "2026-11-15 : partie code faite (Haiku par défaut, CLAUDE_MODEL vide géré, .env ignoré vérifié, .env.example à jour). Reste : la clé API avec limite de dépense, à créer par Thomas avant US-1.2. 2026-12-12 : en attente de l'achat de crédits (5 $ prépayés, recharge auto désactivée = plafond). 2026-12-14 : 5 $ prépayés, recharge auto désactivée (le plafond de dépense) ; clé dans .env, appel réel à claude-haiku-5-5 vérifié.",
+      "doneAt": "2026-12-14"
     },
     {
       "id": "US-1.2",
