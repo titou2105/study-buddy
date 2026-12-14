@@ -38,10 +38,10 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-13 — M1 prévu le 20/12. Dernière livraison : US-4.1 (README anglais, capture, schéma). Web en ligne sur https://study-buddy-ten-neon.vercel.app (mock).
-US-2.2 (juge) et US-2.3 (rapport `docs/reliability-report.md`) livrées en mock ; restent à passer avec le vrai Haiku (puis mettre à jour le score dans le README).
-Prochaine étape : audit des secrets (agent `auditeur`) puis dépôt public sur accord de Thomas (D1). Dès que la clé a du crédit : US-1.1, US-1.2, eval réelle → M1. Côté E6 : US-6.6 (D10).
-Blocages : Thomas achète 5 $ de crédits (recharge auto désactivée) et colle la clé dans `.env`. Jalon M4 vide.
+2026-12-14 — M1 prévu le 20/12. Dépôt public `titou2105/study-buddy` (historique nettoyé, D11 ; ancien = `study-buddy-archive`, privé). Clé API en place (5 $ prépayés).
+Livrées : US-1.1, US-2.2, US-2.3 avec le vrai Haiku (20/20, 12 fidèle / 6 partielle, ≈ 0,05 $ le passage).
+Prochaine étape : US-1.2 (vrai tuteur) ; à cadrer : 18 liens profonds en 404 devinés par le tuteur, juge trop sévère sur « partielle ». Côté E6 : US-6.6 (D10).
+Blocages : Vercel ne déploie pas depuis le nouveau dépôt (rebranchement à vérifier par Thomas). Jalon M4 vide.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
