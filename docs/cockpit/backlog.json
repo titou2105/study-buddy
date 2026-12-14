@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-13",
+    "updatedAt": "2026-12-14",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -545,7 +545,7 @@
         "Public avant le README",
         "Privé, démo et rapport seulement"
       ],
-      "decision": "Public, mais seulement après le README en anglais (US-4.1) et un audit des secrets sur tout l'historique git (agent auditeur). Le code et le jeu de test visibles prouvent la promesse « ne t'invente rien, le prouve ».",
+      "decision": "Public, mais seulement après le README en anglais (US-4.1) et un audit des secrets sur tout l'historique git (agent auditeur). Le code et le jeu de test visibles prouvent la promesse « ne t'invente rien, le prouve ». Audit du 2026-12-14 : aucun secret, mais une adresse e-mail perso dans 4 anciens commits ; voir D11.",
       "date": "2026-12-12",
       "related": [
         "US-4.1"
@@ -649,6 +649,20 @@
       ],
       "decision": "Reporter. US-6.3 affiche parcours et leçons ; la notation des réponses devient l'US-6.6, à vérifier avec le vrai Claude (le prompt change) et utile à la révision espacée (US-6.4).",
       "date": "2026-12-06"
+    },
+    {
+      "id": "D11",
+      "question": "Comment retirer l'adresse e-mail perso de l'historique avant le passage en public ?",
+      "status": "decided",
+      "options": [
+        "Nouveau dépôt à l'historique nettoyé",
+        "Réécrire le dépôt existant (push forcé)"
+      ],
+      "decision": "Nouveau dépôt study-buddy à l'historique réécrit (adresse remplacée par la noreply GitHub). L'ancien est renommé study-buddy-archive et reste privé : les pages des PR gardent les anciens commits, qu'un push forcé ne peut pas effacer.",
+      "date": "2026-12-14",
+      "related": [
+        "US-4.1"
+      ]
     }
   ],
   "risks": [
