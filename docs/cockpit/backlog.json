@@ -220,8 +220,9 @@
         "Thomas relit 5 notes au hasard pour vérifier que le juge est fiable."
       ],
       "size": "S",
-      "status": "in_progress",
-      "note": "2026-12-12 : juge livré en mock (src/judge, branché dans npm run eval, JUDGE_MODEL). Reste, avec crédit API : passer npm run eval en LLM_PROVIDER=claude, vérifier le coût, et Thomas relit 5 notes au hasard."
+      "status": "done",
+      "note": "2026-12-12 : juge livré en mock (src/judge, branché dans npm run eval, JUDGE_MODEL). Reste, avec crédit API : passer npm run eval en LLM_PROVIDER=claude, vérifier le coût, et Thomas relit 5 notes au hasard. 2026-12-14 : passage réel (Haiku, sources réelles) : 12 fidèle, 6 partielle, 0 infidèle ; juge ≈ 0,011 $. Relecture de 5 notes par Thomas : les « fidèle » sont fiables ; les « partielle » sont parfois trop sévères (oubli pénalisé) ou incohérentes (tout appuyé mais « partielle »). Le juge sous-estime donc un peu le score.",
+      "doneAt": "2026-12-14"
     },
     {
       "id": "US-2.3",
