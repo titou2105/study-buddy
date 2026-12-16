@@ -1,5 +1,5 @@
 import type { AskResponse } from "@/lib/ask-types";
-import { createEngine, parsePathStep, readEngineConfig, runPathStep, structureAnswer } from "@/lib/engine";
+import { createEngine, friendlyError, parsePathStep, readEngineConfig, runPathStep, structureAnswer } from "@/lib/engine";
 
 /**
  * POST /api/path — une étape de parcours de cours (US-3.5).
@@ -10,13 +10,14 @@ export async function POST(request: Request): Promise<Response> {
   const step = parsePathStep(await readJson(request));
   if ("error" in step) return reply(step, 400);
 
-  const tutor = createEngine(readEngineConfig(process.env));
   try {
+    const tutor = createEngine(readEngineConfig(process.env));
     return reply(structureAnswer(await runPathStep(tutor, step)));
   } catch (error) {
     // Le détail reste dans les journaux du serveur ; le visiteur reçoit un message simple.
     console.error("[api/path]", error);
-    return reply({ error: "Le tuteur n'a pas pu répondre. Réessaie dans un instant." }, 500);
+    // Message adapté à un visiteur : ni clé, ni fichier de config (US-1.2).
+    return reply({ error: friendlyError(error, "visitor") }, 500);
   }
 }
 

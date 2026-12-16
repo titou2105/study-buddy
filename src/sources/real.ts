@@ -21,8 +21,12 @@ const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const NOISE_BLOCKS = /<(script|style|nav|header|footer|aside|form|button|svg|noscript)\b[\s\S]*?<\/\1>/gi;
 
 export class RealSourceProvider implements SourceProvider {
+  private readonly fetchFn: FetchFn;
+
   /** `fetchFn` : le vrai `fetch` par défaut ; les tests en passent un faux pour ne pas toucher au réseau. */
-  constructor(private readonly fetchFn: FetchFn = fetch) {}
+  constructor(fetchFn: FetchFn = fetch) {
+    this.fetchFn = withReadableNetworkErrors(fetchFn);
+  }
 
   async fetchPage(url: string): Promise<DocPage> {
     if (!isAllowedUrl(url)) {
@@ -58,6 +62,20 @@ export class RealSourceProvider implements SourceProvider {
       excerpt: htmlToExcerpt(html),
     };
   }
+}
+
+/**
+ * Réseau coupé, DNS en panne ou délai dépassé : `fetch` lève un « fetch failed » obscur.
+ * On le remplace par un message lisible pour l'IA, qui pourra essayer une autre page (US-1.2).
+ */
+function withReadableNetworkErrors(fetchFn: FetchFn): FetchFn {
+  return async (url, init) => {
+    try {
+      return await fetchFn(url, init);
+    } catch {
+      throw new Error(`Site injoignable (réseau coupé ou délai dépassé) : ${String(url)}`);
+    }
+  };
 }
 
 /** Titre de la page : la balise <title>, sinon le premier <h1> (certaines docs, comme AWS, n'ont pas de <title>). */

@@ -89,10 +89,12 @@ export interface ClaudeTutorOptions {
   onSourceRead?: (url: string) => void;
   /** Appelé une fois par réponse, avec les tokens de tous ses allers-retours (US-1.3). */
   onUsage?: UsageListener;
+  /** Client de l'API : le vrai par défaut ; les tests en passent un faux pour ne pas toucher au réseau. */
+  client?: Pick<Anthropic, "beta">;
 }
 
 export class ClaudeTutor implements Tutor {
-  private readonly client = new Anthropic();
+  private readonly client: Pick<Anthropic, "beta">;
   private readonly model: string;
   private readonly onSourceRead: (url: string) => void;
   private readonly onUsage: UsageListener;
@@ -106,6 +108,7 @@ export class ClaudeTutor implements Tutor {
     private readonly sources: SourceProvider,
     options: ClaudeTutorOptions = {},
   ) {
+    this.client = options.client ?? new Anthropic();
     this.model = options.model ?? DEFAULT_MODEL;
     this.onSourceRead = options.onSourceRead ?? (() => {});
     this.onUsage = options.onUsage ?? (() => {});

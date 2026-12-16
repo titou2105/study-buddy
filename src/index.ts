@@ -13,6 +13,7 @@ import {
   findPath,
   formatProgressReport,
   formatUsage,
+  friendlyError,
   isPathFinished,
   pathsToResume,
   readEngineConfig,
@@ -143,8 +144,10 @@ async function main(): Promise<void> {
         if (activeTopic) await persist(recordPathTurn(progress, activeTopic, line, answer, new Date()));
       }
     } catch (error) {
-      // Une erreur (réseau, clé API…) ne doit pas faire planter toute la session.
-      console.error(`⚠️  ${error instanceof Error ? error.message : String(error)}`);
+      // Une erreur (réseau, clé API…) ne doit pas faire planter toute la session :
+      // on affiche un message clair ; le détail brut seulement si DEBUG est défini (US-1.2).
+      console.error(`⚠️  ${friendlyError(error)}`);
+      if (process.env.DEBUG) console.error(error);
     }
     // Affiché même après une erreur : les allers-retours déjà faits ont été facturés.
     // Rien de consommé (commande locale, erreur avant tout appel) : pas de ligne « 0 tokens ».

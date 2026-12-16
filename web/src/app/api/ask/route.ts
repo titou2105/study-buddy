@@ -1,5 +1,5 @@
 import { MAX_QUESTION_LENGTH, type AskResponse } from "@/lib/ask-types";
-import { createEngine, readEngineConfig, structureAnswer } from "@/lib/engine";
+import { createEngine, friendlyError, readEngineConfig, structureAnswer } from "@/lib/engine";
 
 /**
  * POST /api/ask — une question, une réponse (US-3.2).
@@ -15,13 +15,14 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // La config vient des variables d'environnement du serveur : mock par défaut, gratuit et sans clé.
-  const tutor = createEngine(readEngineConfig(process.env));
   try {
+    const tutor = createEngine(readEngineConfig(process.env));
     return reply(structureAnswer(await tutor.ask(question)));
   } catch (error) {
     // Le détail reste dans les journaux du serveur ; le visiteur reçoit un message simple.
     console.error("[api/ask]", error);
-    return reply({ error: "Le tuteur n'a pas pu répondre. Réessaie dans un instant." }, 500);
+    // Message adapté à un visiteur : ni clé, ni fichier de config (US-1.2).
+    return reply({ error: friendlyError(error, "visitor") }, 500);
   }
 }
 

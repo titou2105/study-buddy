@@ -14,6 +14,7 @@ import type { Tutor, UsageListener } from "../tutor/types.ts";
 
 export type { Tutor, Turn, UsageListener } from "../tutor/types.ts";
 export { addUsage, formatUsage, NO_USAGE, type TokenUsage } from "../tutor/cost.ts";
+export { friendlyError, type ErrorAudience } from "../tutor/errors.ts";
 export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
 export {
   beginPath,
