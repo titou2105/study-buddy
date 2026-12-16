@@ -18,7 +18,7 @@ Study Buddy answers questions (Git first, then AWS, maths, history) using only *
 ## Reliability
 `npm run eval` runs **20 reference questions** with automatic checks (at least one source cited, every source on the allowlist, every cited page actually read) and a second model that judges whether each answer is faithful to the pages it cites.
 
-**Current score (real run, 2026-12-14, Claude Haiku 5.5 on the live official sites): 20/20 automatic checks passed; 12 answers judged faithful, 6 partial, 0 unfaithful** (the 2 off-topic questions, which the tutor must refuse, are not judged). The whole run cost about **$0.05**. A human review of 5 random verdicts found the "faithful" ones sound and some "partial" ones too strict, so the judge tends to underrate rather than overrate. Known gap: the tutor sometimes guesses deep links that do not exist (18 pages returned an error), which the next iterations will fix.
+**Current score (real run, 2026-12-16, Claude Haiku 5.5 on the live official sites): 20/20 automatic checks passed; 12 answers judged faithful, 6 partial, 0 unfaithful** (the 2 off-topic questions, which the tutor must refuse, are not judged). The whole run cost about **$0.05**. The judge checks each factual claim of an answer against the cited pages: an omission never lowers the grade, only a claim the pages do not support does, and every "partial" names the claim at fault. Known gaps: the judge still flags a few analogies or illustrative examples as unsupported, and the tutor sometimes guesses deep links that do not exist (17 pages returned an error), which the next iterations will fix.
 
 Full report: **[docs/reliability-report.md](docs/reliability-report.md)** (regenerate it with `npm run eval -- --report`).
 
