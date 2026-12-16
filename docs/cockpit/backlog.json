@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-16",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -178,7 +178,7 @@
         "Une clé invalide, un réseau coupé ou un site en erreur affichent un message clair, sans planter l'app."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "in_progress"
     },
     {
       "id": "US-1.3",
