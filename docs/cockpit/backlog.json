@@ -343,6 +343,20 @@
       "note": "Eval réelle du 2026-12-14 : 18 pages en erreur, surtout des adresses du livre Pro Git FR devinées par le tuteur. Proche du critère « page plus précise » de l'US-1.2."
     },
     {
+      "id": "US-2.11",
+      "epic": "E2",
+      "title": "Le juge ignore les analogies et les exemples",
+      "story": "En tant que Thomas, je veux que le juge ne compte pas une analogie ou un exemple illustratif comme une affirmation non appuyée, afin que « partielle » signale seulement une vraie invention.",
+      "criteria": [
+        "Chaque affirmation listée par le juge porte sa nature (fait, analogie ou exemple) ; seuls les faits non appuyés font baisser la note.",
+        "Les 2 cas du passage réel du 2026-12-16 (branche « copie légère », miniature Lambda) sont rejugés et passent à « fidèle ».",
+        "Une vraie invention (mini-cas « un commit a 3 parents ») est toujours notée au moins « partielle »."
+      ],
+      "size": "S",
+      "status": "todo",
+      "note": "Should. Issue de l'US-2.9 (2026-12-16) : 2 « partielle » sur 6 viennent d'une analogie ou d'un exemple marqués non appuyés. Rejouer le juge seul sur des réponses enregistrées (≈ 0,004 $ l'essai) avant un passage complet."
+    },
+    {
       "id": "US-3.1",
       "epic": "E3",
       "title": "Architecture terminal + web",
