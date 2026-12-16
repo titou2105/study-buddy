@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SUBJECTS } from "../config/subjects.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { normalizeUrl } from "../sources/urls.ts";
+import { safeDecode } from "../sources/links.ts";
+import { wikipediaArticleTitle } from "../sources/wikipedia.ts";
 import { NO_USAGE, type TokenUsage } from "./cost.ts";
 import { guardAnswer } from "./guard.ts";
 import type { Tutor, Turn, UsageListener } from "./types.ts";
@@ -38,12 +40,22 @@ const MODELS_WITH_FALLBACK = new Set([
 const READ_DOC_TOOL: Beta.BetaTool = {
   name: "lire_doc_officielle",
   description:
-    "Lit une page de documentation officielle et renvoie son titre, son URL et un extrait de texte. " +
-    "Seuls les domaines de la liste blanche sont acceptés ; toute autre URL renvoie une erreur.",
+    "Lit une page de documentation officielle et renvoie son titre, son URL, un extrait de texte et ses liens " +
+    "vers d'autres pages autorisées. N'accepte que les points de départ, les liens trouvés dans les pages déjà " +
+    "lues et les articles Wikipédia : une adresse devinée renvoie une erreur.",
   input_schema: {
     type: "object",
     properties: {
-      url: { type: "string", description: "URL https complète d'une page sur un domaine autorisé." },
+      url: {
+        type: "string",
+        description: "URL https complète : un point de départ, ou un lien copié tel quel depuis une page lue.",
+      },
+      cherche: {
+        type: "string",
+        description:
+          "Facultatif : un mot de la question (ex. « gitignore »). L'extrait commence près de ce mot, " +
+          "et les liens qui le contiennent sont listés en premier.",
+      },
     },
     required: ["url"],
     additionalProperties: false,
@@ -67,7 +79,9 @@ Sujets et sites officiels autorisés :
 ${subjects}
 
 Comment tu travailles :
-- Avant d'expliquer un fait, lis la page officielle pertinente avec l'outil lire_doc_officielle. Tu peux deviner l'URL précise d'une page à partir du point de départ ; si elle échoue, essaie une autre page du même site.
+- Avant d'expliquer un fait, lis la page officielle pertinente avec l'outil lire_doc_officielle.
+- Ne devine jamais une adresse : pars du point de départ du sujet, puis suis les liens (« links ») des pages lues, en copiant l'URL telle quelle. Seuls les articles Wikipédia peuvent s'ouvrir directement par leur titre (https://fr.wikipedia.org/wiki/<Titre>).
+- Donne toujours « cherche » avec le mot-clé de la question : l'extrait et les liens utiles arrivent en premier.
 - Explique avec tes mots et une analogie du quotidien. Ne recopie pas de longs passages de la source.
 - Termine chaque explication par une ligne « Source : <titre> — <url> » avec la ou les pages réellement lues. Ne cite jamais une page que tu n'as pas lue avec l'outil.
 
@@ -101,6 +115,11 @@ export class ClaudeTutor implements Tutor {
   private readonly messages: Beta.BetaMessageParam[] = [];
   /** Pages lues avec succès pendant la conversation : les seules sources que le tuteur peut citer. */
   private readonly readUrls = new Set<string>();
+  /**
+   * Adresses que le tuteur a le droit d'ouvrir (US-2.10) : les points de départ et les liens des pages lues.
+   * Forme comparable (`knownKey`), pour qu'une même adresse encodée autrement soit reconnue.
+   */
+  private readonly knownUrls = new Set<string>(SUBJECTS.map((s) => knownKey(s.startUrl)));
   /** Vrai une fois un parcours démarré : le garde-fou y tolère les échanges courts sans source. */
   private inPath = false;
 
@@ -135,6 +154,8 @@ export class ClaudeTutor implements Tutor {
     this.inPath = true;
     this.messages.length = 0;
     this.readUrls.clear();
+    this.knownUrls.clear();
+    for (const subject of SUBJECTS) this.knownUrls.add(knownKey(subject.startUrl));
     this.messages.push({ role: "user", content: pathRequest(topic) });
     for (const turn of history) {
       this.messages.push({ role: turn.role === "tutor" ? "assistant" : "user", content: turn.text });
@@ -202,12 +223,24 @@ export class ClaudeTutor implements Tutor {
     return "Je n'ai pas réussi à trouver la bonne page officielle. Reformule ta question ?";
   }
 
+  /** Une adresse vue (point de départ ou lien d'une page lue), ou un article Wikipédia, qui s'ouvre par son titre. */
+  private mayOpen(url: string): boolean {
+    return this.knownUrls.has(knownKey(url)) || wikipediaArticleTitle(url) !== undefined;
+  }
+
   private async runTool(call: Beta.BetaToolUseBlock): Promise<Beta.BetaToolResultBlockParam> {
     try {
-      const { url } = call.input as { url: string };
+      const { url, cherche } = call.input as { url: string; cherche?: string };
+      if (!this.mayOpen(url)) {
+        throw new Error(
+          `Adresse inconnue, devinée : ${url}. Suis un lien (« links ») d'une page déjà lue, ou repars du point de départ du sujet.`,
+        );
+      }
       this.onSourceRead(url);
-      const page = await this.sources.fetchPage(url);
+      const page = await this.sources.fetchPage(url, { search: cherche });
       this.readUrls.add(normalizeUrl(url)).add(normalizeUrl(page.url));
+      this.knownUrls.add(knownKey(url)).add(knownKey(page.url));
+      for (const link of page.links ?? []) this.knownUrls.add(knownKey(link.url));
       return {
         type: "tool_result",
         tool_use_id: call.id,
@@ -218,6 +251,11 @@ export class ClaudeTutor implements Tutor {
       return { type: "tool_result", tool_use_id: call.id, content: message, is_error: true };
     }
   }
+}
+
+/** Forme comparable d'une adresse pour `knownUrls` : décodée, car « %c3%a9 » et « %C3%A9 » sont la même page. */
+function knownKey(url: string): string {
+  return safeDecode(normalizeUrl(url).replace(/%[0-9a-f]{2}/gi, (escape) => escape.toUpperCase()));
 }
 
 /**
