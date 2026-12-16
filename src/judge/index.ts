@@ -7,7 +7,7 @@ import { MockJudge } from "./mock.ts";
 import type { Judge } from "./types.ts";
 
 export type { Judge, JudgeInput, JudgeResult, Verdict, VerdictNote } from "./types.ts";
-export { VERDICT_NOTES } from "./types.ts";
+export { describeVerdict, VERDICT_NOTES } from "./types.ts";
 
 /**
  * Crée le juge. Il suit LLM_PROVIDER (même clé que le tuteur) : mock tant qu'on n'a pas de crédit.

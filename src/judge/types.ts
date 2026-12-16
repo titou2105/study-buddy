@@ -16,6 +16,18 @@ export interface Verdict {
   note: VerdictNote;
   /** Une ou deux phrases qui expliquent la note. */
   justification: string;
+  /**
+   * Les affirmations de la réponse que les pages n'appuient pas (US-2.9). Vide = « fidèle ».
+   * Un oubli n'y figure jamais : on sanctionne ce que le tuteur invente, pas ce qu'il ne dit pas.
+   */
+  unsupported: string[];
+}
+
+/** Le texte affiché dans le terminal et le rapport : la justification, puis les affirmations en cause. */
+export function describeVerdict(verdict: Verdict): string {
+  if (verdict.unsupported.length === 0) return verdict.justification;
+  const claims = verdict.unsupported.map((c) => `« ${c} »`).join(" ; ");
+  return `${verdict.justification} Non appuyé : ${claims}.`.trim();
 }
 
 /** Ce que le juge reçoit : la question, la réponse, et les pages citées ET réellement lues. */

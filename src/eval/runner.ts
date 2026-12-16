@@ -1,5 +1,5 @@
 import { addUsage, createEngine, createSourceProvider, NO_USAGE, type EngineConfig, type TokenUsage } from "../engine/index.ts";
-import { citedPages, type Judge } from "../judge/index.ts";
+import { citedPages, describeVerdict, type Judge } from "../judge/index.ts";
 import { RecordingSourceProvider } from "../sources/recording.ts";
 import { MOCK_MODEL } from "../tutor/cost.ts";
 import { checkAnswer, type CheckResult } from "./checks.ts";
@@ -93,7 +93,7 @@ async function judgeAnswer(
     const judged = await judge.judge({ question: q.question, answer, pages });
     run.judge = { model: judged.model, usage: addUsage(run.judge.usage, judged.usage) };
     result.note = judged.verdict.note;
-    result.justification = judged.verdict.justification;
+    result.justification = describeVerdict(judged.verdict);
   } catch (err) {
     result.note = "juge en erreur";
     result.justification = errorMessage(err);
