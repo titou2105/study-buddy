@@ -88,6 +88,10 @@ export function parseVerdict(raw: unknown): Verdict {
   if (typeof note !== "string" || !(VERDICT_NOTES as readonly string[]).includes(note)) {
     throw new Error(`Note du juge illisible : ${JSON.stringify(note)}`);
   }
+  // Sans liste, la règle de cohérence noterait « fidèle » par défaut : mieux vaut une erreur visible.
+  if (!Array.isArray(affirmations)) {
+    throw new Error("Liste des affirmations du juge illisible.");
+  }
   const unsupported = unsupportedClaims(affirmations);
   return {
     note: coherentNote(note as VerdictNote, unsupported),

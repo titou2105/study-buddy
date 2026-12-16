@@ -56,6 +56,10 @@ describe("parseVerdict", () => {
     assert.throws(() => parseVerdict(undefined), /illisible/);
   });
 
+  it("refuse un verdict sans liste d'affirmations, au lieu de le noter « fidèle »", () => {
+    assert.throws(() => parseVerdict({ note: "infidèle", justification: "Inventé." }), /affirmations du juge illisible/);
+  });
+
   it("note « fidèle » une réponse sans affirmation non appuyée, même si le modèle a dit « partielle »", () => {
     // Cas de la relecture du 2026-12-14 : tout est appuyé, mais un oubli avait fait noter « partielle ».
     const verdict = parseVerdict({ note: "partielle", justification: "Tout est appuyé, un cas est omis.", affirmations: [{ texte: "Un commit est un instantané.", appuyee: true }] });
