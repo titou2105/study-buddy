@@ -108,7 +108,7 @@ describe("ClaudeTutor face aux erreurs (US-1.2, sans réseau)", () => {
     assert.match(toolTurn.content[0].content, /500/);
   });
 
-  it("une erreur de l'API remonte à l'interface, qui l'affiche avec friendlyError", async () => {
+  it("relance l'erreur de l'API vers l'interface (qui la traduit)", async () => {
     const { client } = fakeClient([new Error("réseau coupé")]);
     await assert.rejects(new ClaudeTutor(new MockSourceProvider(), { client }).ask("Bonjour"), /réseau coupé/);
   });

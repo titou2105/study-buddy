@@ -10,8 +10,8 @@ export async function POST(request: Request): Promise<Response> {
   const step = parsePathStep(await readJson(request));
   if ("error" in step) return reply(step, 400);
 
-  const tutor = createEngine(readEngineConfig(process.env));
   try {
+    const tutor = createEngine(readEngineConfig(process.env));
     return reply(structureAnswer(await runPathStep(tutor, step)));
   } catch (error) {
     // Le détail reste dans les journaux du serveur ; le visiteur reçoit un message simple.

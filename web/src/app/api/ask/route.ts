@@ -15,8 +15,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // La config vient des variables d'environnement du serveur : mock par défaut, gratuit et sans clé.
-  const tutor = createEngine(readEngineConfig(process.env));
   try {
+    const tutor = createEngine(readEngineConfig(process.env));
     return reply(structureAnswer(await tutor.ask(question)));
   } catch (error) {
     // Le détail reste dans les journaux du serveur ; le visiteur reçoit un message simple.

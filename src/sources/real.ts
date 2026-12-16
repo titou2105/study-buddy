@@ -21,12 +21,12 @@ const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const NOISE_BLOCKS = /<(script|style|nav|header|footer|aside|form|button|svg|noscript)\b[\s\S]*?<\/\1>/gi;
 
 export class RealSourceProvider implements SourceProvider {
+  private readonly fetchFn: FetchFn;
+
   /** `fetchFn` : le vrai `fetch` par défaut ; les tests en passent un faux pour ne pas toucher au réseau. */
   constructor(fetchFn: FetchFn = fetch) {
     this.fetchFn = withReadableNetworkErrors(fetchFn);
   }
-
-  private readonly fetchFn: FetchFn;
 
   async fetchPage(url: string): Promise<DocPage> {
     if (!isAllowedUrl(url)) {
