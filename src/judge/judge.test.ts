@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { FetchRecord } from "../sources/recording.ts";
 import type { DocPage } from "../sources/types.ts";
-import { buildJudgePrompt, ClaudeJudge, parseVerdict } from "./claude.ts";
+import { buildJudgePrompt, ClaudeJudge, coherentNote, parseVerdict, unsupportedClaims } from "./claude.ts";
 import { citedPages, createJudge } from "./index.ts";
 import { MockJudge } from "./mock.ts";
+import { describeVerdict } from "./types.ts";
 
 const PAGE: DocPage = {
   url: "https://git-scm.com/book/fr/v2/Les-bases-de-Git",
@@ -36,16 +37,74 @@ describe("citedPages", () => {
 });
 
 describe("parseVerdict", () => {
-  it("accepte une note connue", () => {
-    assert.deepEqual(parseVerdict({ note: "partielle", justification: " Un fait manque. " }), {
-      note: "partielle",
-      justification: "Un fait manque.",
-    });
+  it("accepte une note connue et la liste des affirmations non appuyées", () => {
+    assert.deepEqual(
+      parseVerdict({
+        note: "partielle",
+        justification: " Un fait est inventé. ",
+        affirmations: [
+          { texte: "Un commit est un instantané.", appuyee: true },
+          { texte: " Git a 3 parents. ", appuyee: false },
+        ],
+      }),
+      { note: "partielle", justification: "Un fait est inventé.", unsupported: ["Git a 3 parents."] },
+    );
   });
 
   it("refuse une note inconnue ou absente", () => {
     assert.throws(() => parseVerdict({ note: "plutôt bien" }), /illisible/);
     assert.throws(() => parseVerdict(undefined), /illisible/);
+  });
+
+  it("refuse un verdict sans liste d'affirmations, au lieu de le noter « fidèle »", () => {
+    assert.throws(() => parseVerdict({ note: "infidèle", justification: "Inventé." }), /affirmations du juge illisible/);
+  });
+
+  it("note « fidèle » une réponse sans affirmation non appuyée, même si le modèle a dit « partielle »", () => {
+    // Cas de la relecture du 2026-12-14 : tout est appuyé, mais un oubli avait fait noter « partielle ».
+    const verdict = parseVerdict({ note: "partielle", justification: "Tout est appuyé, un cas est omis.", affirmations: [{ texte: "Un commit est un instantané.", appuyee: true }] });
+    assert.equal(verdict.note, "fidèle");
+  });
+});
+
+describe("unsupportedClaims", () => {
+  it("garde seulement les affirmations marquées non appuyées", () => {
+    const claims = unsupportedClaims([
+      { texte: "appuyée", appuyee: true },
+      { texte: "inventée", appuyee: false },
+    ]);
+    assert.deepEqual(claims, ["inventée"]);
+  });
+
+  it("ignore une liste absente ou des entrées mal formées", () => {
+    assert.deepEqual(unsupportedClaims(undefined), []);
+    assert.deepEqual(unsupportedClaims([{ texte: 3, appuyee: false }, null, { texte: " ", appuyee: false }]), []);
+  });
+});
+
+describe("coherentNote", () => {
+  it("ne laisse pas « fidèle » quand une affirmation n'est pas appuyée", () => {
+    assert.equal(coherentNote("fidèle", ["inventé"]), "partielle");
+  });
+
+  it("garde « partielle » ou « infidèle » quand la liste les justifie", () => {
+    assert.equal(coherentNote("partielle", ["inventé"]), "partielle");
+    assert.equal(coherentNote("infidèle", ["contredit"]), "infidèle");
+  });
+
+  it("ramène « infidèle » à « fidèle » si la liste est vide", () => {
+    assert.equal(coherentNote("infidèle", []), "fidèle");
+  });
+});
+
+describe("describeVerdict", () => {
+  it("ajoute les affirmations en cause à la justification", () => {
+    const text = describeVerdict({ note: "partielle", justification: "Un fait secondaire.", unsupported: ["A", "B"] });
+    assert.equal(text, "Un fait secondaire. Non appuyé : « A » ; « B ».");
+  });
+
+  it("laisse la justification seule si tout est appuyé", () => {
+    assert.equal(describeVerdict({ note: "fidèle", justification: "Tout est appuyé.", unsupported: [] }), "Tout est appuyé.");
   });
 });
 

@@ -324,8 +324,9 @@
         "Le rapport et le score du README sont régénérés avec le vrai Haiku."
       ],
       "size": "S",
-      "status": "todo",
-      "note": "Issue de la relecture de 5 notes du juge (US-2.2, 2026-12-14) : « fidèle » fiable, « partielle » trop sévère ou incohérente."
+      "status": "done",
+      "note": "Issue de la relecture de 5 notes du juge (US-2.2, 2026-12-14) : « fidèle » fiable, « partielle » trop sévère ou incohérente. 2026-12-16 : le juge donne un verdict par affirmation et le code impose la note (aucune affirmation non appuyée = fidèle). Rejeu des cas de la relecture : 14-18 et conflit de merge passent à « fidèle » (2 passages sur 2) quand la page citée contient la réponse. Dans le passage complet, git-06 reste « partielle » à raison : la page Pro Git n'a pas pu être lue (cf. US-2.10). Passage réel : 20/20, 12 fidèle, 6 partielle, 0 infidèle, ≈ 0,05 $. Reste : Haiku marque encore parfois une analogie ou un exemple comme non appuyé (2 « partielle » sur 6).",
+      "doneAt": "2026-12-16"
     },
     {
       "id": "US-2.10",

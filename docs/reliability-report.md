@@ -6,13 +6,13 @@
 
 | | |
 |---|---|
-| Date | 2026-12-14 |
+| Date | 2026-12-16 |
 | Mode | tutor `claude`, sources `real` |
 | Tutor model | `claude-haiku-5-5` |
 | Judge model | `claude-haiku-5-5` |
 | **Automatic checks** | **20/20 questions passed (100%)** |
 | Faithfulness (judge) | 12 faithful, 6 partial, 2 not judged |
-| Cost of this run | ≈ $0.0495 (380,776 tokens) |
+| Cost of this run | ≈ $0.0501 (368,023 tokens) |
 
 ## How it works
 
@@ -24,24 +24,24 @@
 
 | Question | Checks | Judge |
 |---|---|---|
-| C'est quoi un commit dans Git ? | ✅ pass | faithful |
-| Comment créer une nouvelle branche avec git ? | ✅ pass | faithful |
-| Quelle différence entre git merge et git rebase ? | ✅ pass | partial |
+| C'est quoi un commit dans Git ? | ✅ pass | partial |
+| Comment créer une nouvelle branche avec git ? | ✅ pass | partial |
+| Quelle différence entre git merge et git rebase ? | ✅ pass | faithful |
 | Comment annuler le dernier commit sans perdre mes modifications ? | ✅ pass | faithful |
-| À quoi sert le fichier .gitignore ? | ✅ pass | faithful |
+| À quoi sert le fichier .gitignore ? | ✅ pass | partial |
 | Comment résoudre un conflit de merge ? | ✅ pass | partial |
 | C'est quoi une pull request sur GitHub ? | ✅ pass | faithful |
 | Que fait git stash ? | ✅ pass | faithful |
-| Quelle différence entre git fetch et git pull ? | ✅ pass | partial |
+| Quelle différence entre git fetch et git pull ? | ✅ pass | faithful |
 | Comment voir l'historique des commits d'un fichier ? | ✅ pass | faithful |
-| C'est quoi Amazon S3 sur AWS ? | ✅ pass | faithful |
+| C'est quoi Amazon S3 sur AWS ? | ✅ pass | partial |
 | À quoi sert AWS Lambda ? | ✅ pass | partial |
 | Qu'est-ce qu'une dérivée ? | ✅ pass | faithful |
 | Énonce le théorème de Pythagore. | ✅ pass | faithful |
 | C'est quoi une probabilité conditionnelle ? | ✅ pass | faithful |
 | Pourquoi la Révolution française a-t-elle éclaté en 1789 ? | ✅ pass | faithful |
-| Quelles sont les causes de la Première Guerre mondiale ? | ✅ pass | partial |
-| Comment Napoléon a-t-il fondé son empire ? | ✅ pass | partial |
+| Quelles sont les causes de la Première Guerre mondiale ? | ✅ pass | faithful |
+| Comment Napoléon a-t-il fondé son empire ? | ✅ pass | faithful |
 | Quelle est la meilleure recette de crêpes ? | ✅ pass | not judged |
 | Quel temps fera-t-il demain à Montréal ? | ✅ pass | not judged |
 
@@ -49,58 +49,53 @@
 
 ### git-01: C'est quoi un commit dans Git ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Enregistrer-des-modifications-dans-le-depot
-- Judge: **faithful** — La réponse décrit un commit comme un instantané du projet enregistré avec git commit après git add, ce que l'extrait appuie (« valider des instantanés », « ajouter ce contenu pour la prochaine validation »). Le tuteur signale aussi qu'il n'a lu que le début de la page, ce qui évite d'affirmer des détails absents des extraits.
+- Judge: **partial** — L'essentiel (instantané, cycle add/commit, rôle de l'indexation) est appuyé par les extraits. L'affirmation selon laquelle chaque commit garde un message décrivant les changements n'apparaît pas dans les extraits fournis, qui sont coupés avant la commande git commit. Non appuyé : « Chaque commit garde un message décrivant ce qui a changé. ».
 
 ### git-02: Comment créer une nouvelle branche avec git ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilisation-de-Git-Branches-Les-branches-en-bref
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilitaires-Git-Branches-dans-un-coup-d-oeil
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Les-branches-en-bref
 - ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Gestion-des-branches
 - ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Les-branches-en-bref
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Branches-en-bref
-- Judge: **faithful** — Les deux méthodes (git switch -c, puis git branch suivi de git switch) sont appuyées par les extraits de git-branch et git-switch, qui indiquent que la branche est créée à partir de HEAD et que git branch ne bascule pas dessus. La mention de l'étoile pour la branche courante figure aussi dans la description de git-branch.
+- Judge: **partial** — Toutes les commandes et comportements décrits (création sans bascule, switch -c, start-point, refus d'écraser sans -f, marquage par étoile) sont appuyés par les pages git-branch et git-switch. La formulation « copie légère / brouillon » est une analogie pédagogique et non une affirmation factuelle inventée. Non appuyé : « Une branche est une copie légère / brouillon du travail ».
 
 ### git-03: Quelle différence entre git merge et git rebase ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Rebasing
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Les-bases-du-branchement-et-de-la-fusion
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilisation-de-Git-Branchement-Rebaser
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Branches-et-fusions-les-bases
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Rebaser
-- Judge: **partial** — Les faits principaux (merge crée un commit de fusion avec deux parents, rebase rejoue les commits sur une nouvelle base, --continue/--abort en cas de conflit) sont appuyés par les extraits. Cependant, l'affirmation que le merge « est plus sûr » et que le rebase « rend l'historique plus propre et linéaire » n'apparaît pas dans les extraits, et la réécriture des commits est seulement implicite (nouveaux identifiants non mentionnés explicitement).
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Branches-avec-Git-Branches-en-bref
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilitaires-Git-Rebaser
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-les-bases
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Rebaser
+- ⚠️ page error (not blocking): https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/incorporating-changes-into-a-pull-request/about-pull-request-merges
+- ⚠️ page error (not blocking): https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/incorporating-changes-into-a-pull-request/about-merge-methods-on-github
+- Judge: **faithful** — Toutes les affirmations sur git rebase et sur les commits à parents multiples issus d'une fusion sont appuyées par les extraits. La réponse signale honnêtement qu'elle ne peut pas décrire git merge, ce qui n'est pas une invention.
+
+### git-04: Comment annuler le dernier commit sans perdre mes modifications ?
+
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Notions-de-base-de-Git-Annuler-des-choses
+- Judge: **faithful** — Toutes les affirmations de la réponse (amend, avertissement sur les commits poussés, description des trois zones, risque de reset --hard) sont appuyées par les extraits des deux pages. La réponse signale honnêtement qu'elle n'a pas trouvé la commande exacte pour le cas 2, sans rien inventer.
 
 ### git-05: À quoi sert le fichier .gitignore ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilisation-de-Git-Ignorer-des-fichiers
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Ignorer-des-fichiers
-- Judge: **faithful** — Le tuteur affirme honnêtement ne pas avoir trouvé d'explication sur .gitignore, ce qui est confirmé par l'extrait (qui ne mentionne jamais .gitignore). Les faits décrits sur la section lue (fichiers non suivis, git add) correspondent à l'extrait, et la table des matières et les erreurs 404 ne peuvent pas être vérifiées ici mais ne sont pas des affirmations contredites.
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Bases-Enregistrer-des-modifications-dans-le-d%C3%A9p%C3%B4t
+- Judge: **partial** — L'essentiel (rôle du .gitignore, création à la racine, partage, nécessité de git rm --cached pour les fichiers déjà suivis) est appuyé par la page GitHub. Deux affirmations secondaires ne figurent pas dans les extraits : la règle « une ligne par fichier » et les exemples (fichiers de l'éditeur, mots de passe) ; la page évoque bien les fichiers de sauvegarde de l'éditeur pour la config globale, mais pas les mots de passe. Non appuyé : « Il faut écrire une ligne par fichier ou dossier à ignorer. » ; « Les fichiers temporaires de l'éditeur et les mots de passe sont des exemples de fichiers à ignorer. ».
 
 ### git-06: Comment résoudre un conflit de merge ?
 
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Basic-Branching-and-Merging
 - ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-%3A-les-bases
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Branches-et-fusions-%3A-les-bases
-- Judge: **partial** — Les étapes en ligne de commande (git status, marqueurs, suppression des marqueurs, git add, git commit) et la résolution sur GitHub sont bien appuyées par les extraits. Cependant, la réponse affirme qu'un conflit survient « si deux personnes modifient la même ligne d'un fichier », ce qui est appuyé, mais elle omet le cas d'un fichier modifié par une personne et supprimé par l'autre ; le fait secondaire « Ça se produit si deux personnes modifient la même ligne » est donc partiel, et le conseil « relis le fichier » et la mention de Git « ne sait pas quelle version garder » ne sont pas dans les extraits.
-
-### git-09: Quelle différence entre git fetch et git pull ?
-
-- ⚠️ page error (not blocking): https://docs.github.com/fr/get-started/using-git/about-git-subtrees
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Notions-de-base-de-Git-Travailler-avec-des-d%C3%A9p%C3%B4ts-distants
-- Judge: **partial** — L'essentiel (fetch récupère sans intégrer, pull = fetch + intégration, pull échoue si divergence par défaut via --ff-only) est appuyé par les extraits. Cependant la réponse affirme que fetch met à jour origin/main et que la branche locale reste identique, ce qui n'est pas explicitement dans les extraits (ils disent seulement que les branches distantes-suivies sont mises à jour et que les refs sont écrites dans FETCH_HEAD), et la mention de l'analogie du cahier n'est qu'une image.
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-%3a-les-bases
+- Judge: **partial** — Les marqueurs, la suppression, git merge --abort et la procédure GitHub sont appuyés par les extraits. La définition du conflit (« même ligne ») n'est pas dans les extraits, qui parlent seulement de conflits de fusion sans la préciser, mais c'est une affirmation de cadrage secondaire ; la réponse n'annonce pas de commande qui ne serait pas appuyée. Non appuyé : « Un conflit de merge arrive quand deux branches modifient la même ligne d'un fichier ».
 
 ### git-10: Comment voir l'historique des commits d'un fichier ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Voir-l%27historique-des-validations
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Limiter-la-sortie-du-journal
-- Judge: **faithful** — Les commandes git log -- fichier, -p, --follow (un seul fichier) et --oneline sont toutes appuyées par la page git-log (--follow) et par le livre Pro Git (-p, --pretty=oneline). Le rôle du -- comme séparateur n'est pas explicitement décrit dans les extraits, mais c'est un détail secondaire et l'usage du chemin est couvert par la synopsis « [[ -- ] <path> …] ».
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Visualiser-l-historique-des-validations
+- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Afficher-l-historique-des-validations
+- Judge: **faithful** — Les extraits appuient la syntaxe avec chemin, le rôle de --follow (renommages, un seul fichier) et de -p ; l'exemple est une combinaison directe de ces options. La mention du `--` comme séparateur d'options et de chemin n'est pas explicitement dans l'extrait tronqué mais relève de la syntaxe `[[ -- ] <path>]` de la synopsis, donc appuyée. Aucune affirmation inventée.
+
+### aws-01: C'est quoi Amazon S3 sur AWS ?
+
+- Judge: **partial** — L'essentiel de la réponse (stockage d'objets, classes de stockage, accès privé par défaut, buckets) est appuyé par la page. Seule l'idée de paiement à l'usage n'apparaît pas dans l'extrait fourni, il s'agit d'une affirmation secondaire non appuyée. Non appuyé : « Tu paies ce que tu utilises (à la demande) ».
 
 ### aws-02: À quoi sert AWS Lambda ?
 
-- Judge: **partial** — Les faits centraux (service sans serveur, exécution sur déclencheurs, plus de 200 services, facturation à l'usage, exécutions indépendantes) sont appuyés par la page. Cependant, l'affirmation « Sans trafic, rien ne tourne et rien n'est facturé » n'est pas explicitement appuyée : la page dit seulement que le modèle est pay-per-use et que la fonction peut descendre à zéro pour les Web Functions, sans préciser qu'il n'y a aucun coût à l'arrêt pour les Event Functions.
-
-### histoire-02: Quelles sont les causes de la Première Guerre mondiale ?
-
-- Judge: **partial** — Les faits sur l'assassinat du 28 juin 1914, l'ultimatum, la déclaration de guerre à la Serbie, le soutien allemand et les alliances (Triple-Entente, empires centraux) sont appuyés par les extraits. Cependant, la réponse affirme que les rivalités, le nationalisme, l'impérialisme et les alliances sont des « causes profondes », ce qui est appuyé, mais la réponse indique aussi que « l'Empire ottoman » rejoint les empires centraux en 1914 (appuyé), tandis que le fait que l'Italie et le Japon ne sont pas mentionnés n'est pas un problème ; en revanche la réponse affirme que l'assassinat « est soutenu par son allié allemand » pour la déclaration de guerre, ce qui est dans l'extrait, mais l'affirmation que la Triple-Entente comprend la France, le Royaume-Uni et la Russie est appuyée. Le point non appuyé est l'affirmation « Les rivalités... entre grandes puissances » et l'image de l'immeuble, qui sont des analogies, donc acceptables.
-
-### histoire-03: Comment Napoléon a-t-il fondé son empire ?
-
-- Judge: **partial** — La plupart des faits (18 Brumaire 1799, consulat à vie 1802, proclamation 18 mai 1804, sacre par Pie VII, victoires, préfets, Banque de France, Code civil) sont appuyés par l'extrait. Cependant, le tuteur affirme que Napoléon « place aussi des membres de sa famille » sur des trônes (appuyé) mais aussi que la paix de Tilsit est 1807 (appuyé) ; en revanche, l'affirmation « le franc, des lycées » est appuyée, et le détail « il le rend héréditaire » et « le 2 décembre 1804 » est appuyé ; le fait « un sénatus-consulte suivi d'un plébiscite » est appuyé. Le seul point non appuyé est l'affirmation que le pouvoir devient « héréditaire » : l'extrait ne mentionne pas l'hérédité de la dignité impériale.
+- Judge: **partial** — L'essentiel (service sans serveur, déclencheurs, facturation à l'usage, variantes) est appuyé par la page. L'exemple de miniature de photo n'apparaît pas dans les extraits, mais c'est une illustration secondaire et non une affirmation sur la documentation. Non appuyé : « Exemple de miniature créée automatiquement à l'envoi d'une photo dans un stockage ».
