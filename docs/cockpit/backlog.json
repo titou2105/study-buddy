@@ -339,7 +339,7 @@
         "La question sur .gitignore obtient une réponse sourcée."
       ],
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "note": "Eval réelle du 2026-12-14 : 18 pages en erreur, surtout des adresses du livre Pro Git FR devinées par le tuteur. Proche du critère « page plus précise » de l'US-1.2."
     },
     {
