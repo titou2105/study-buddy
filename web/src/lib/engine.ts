@@ -8,6 +8,7 @@ import "server-only";
 
 export {
   createEngine,
+  friendlyError,
   parsePathStep,
   readEngineConfig,
   runPathStep,

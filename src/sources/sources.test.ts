@@ -53,6 +53,25 @@ describe("RealSourceProvider", () => {
   it("refuse une URL en http", async () => {
     await assert.rejects(new RealSourceProvider().fetchPage("http://git-scm.com/"), /URL refusée/);
   });
+
+  // US-1.2 : un site en erreur donne un message lisible (l'IA essaiera une autre page), jamais un plantage.
+  it("site injoignable (réseau coupé) : message lisible", async () => {
+    const offline = () => Promise.reject(new TypeError("fetch failed"));
+    await assert.rejects(
+      new RealSourceProvider(offline).fetchPage("https://git-scm.com/book/fr/v2"),
+      /Site injoignable/,
+    );
+  });
+
+  it("site en erreur (500) : message avec le code", async () => {
+    // Une vraie Response n'a pas d'URL : on lui donne celle demandée, comme le ferait fetch.
+    const failing = async (url: string | URL | Request) =>
+      Object.defineProperty(new Response("oups", { status: 500 }), "url", { value: String(url) });
+    await assert.rejects(
+      new RealSourceProvider(failing).fetchPage("https://git-scm.com/book/fr/v2"),
+      /a répondu 500/,
+    );
+  });
 });
 
 describe("MockSourceProvider", () => {

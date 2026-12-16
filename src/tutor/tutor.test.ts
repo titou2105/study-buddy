@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { isAllowedUrl } from "../config/subjects.ts";
 import { MockSourceProvider } from "../sources/mock.ts";
 import type { SourceProvider } from "../sources/types.ts";
-import { DEFAULT_MODEL, resolveModel } from "./claude.ts";
+import { ClaudeTutor, DEFAULT_MODEL, resolveModel, type ClaudeTutorOptions } from "./claude.ts";
 import { MockTutor } from "./mock.ts";
 
 /** Extrait l'URL de la ligne « Source : <titre> — <url> ». */
@@ -66,5 +66,50 @@ describe("resolveModel (choix du modèle Claude)", () => {
 
   it("respecte un modèle choisi dans CLAUDE_MODEL", () => {
     assert.equal(resolveModel("claude-sonnet-5-5"), "claude-sonnet-5-5");
+  });
+});
+
+describe("ClaudeTutor face aux erreurs (US-1.2, sans réseau)", () => {
+  const PAGE = "https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Rebaser-Rebasing";
+  const usage = { input_tokens: 10, output_tokens: 5 };
+
+  /** Faux client : renvoie les réponses prévues, dans l'ordre, et garde les messages reçus. */
+  function fakeClient(responses: object[]) {
+    const calls: { messages: unknown[] }[] = [];
+    const client = {
+      beta: {
+        messages: {
+          create: async (params: { messages: unknown[] }) => {
+            calls.push({ messages: structuredClone(params.messages) });
+            const next = responses.shift();
+            if (next instanceof Error) throw next;
+            return { model: "claude-haiku-5-5", usage, ...next };
+          },
+        },
+      },
+    } as unknown as ClaudeTutorOptions["client"];
+    return { client, calls };
+  }
+
+  it("un site en erreur repart vers l'IA comme erreur d'outil, sans planter", async () => {
+    const { client, calls } = fakeClient([
+      {
+        stop_reason: "tool_use",
+        content: [{ type: "tool_use", id: "t1", name: "lire_doc_officielle", input: { url: PAGE } }],
+      },
+      { stop_reason: "end_turn", content: [{ type: "text", text: "Je ne sais pas : la page est en panne." }] },
+    ]);
+    const failing: SourceProvider = { fetchPage: () => Promise.reject(new Error("La page a répondu 500")) };
+    const answer = await new ClaudeTutor(failing, { client }).ask("C'est quoi un rebase ?");
+
+    assert.match(answer, /Je ne sais pas/);
+    const toolTurn = calls[1].messages.at(-1) as { content: { is_error?: boolean; content: string }[] };
+    assert.equal(toolTurn.content[0].is_error, true);
+    assert.match(toolTurn.content[0].content, /500/);
+  });
+
+  it("une erreur de l'API remonte à l'interface, qui l'affiche avec friendlyError", async () => {
+    const { client } = fakeClient([new Error("réseau coupé")]);
+    await assert.rejects(new ClaudeTutor(new MockSourceProvider(), { client }).ask("Bonjour"), /réseau coupé/);
   });
 });
