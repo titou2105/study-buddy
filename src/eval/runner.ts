@@ -53,6 +53,7 @@ export async function runEval(
     const recorder = new RecordingSourceProvider(createSourceProvider(config.sources));
     const tutor = createEngine(config, {
       sources: recorder,
+      onGuessRefused: (url, reason) => recorder.recordRefusedGuess(url, reason),
       onUsage: (usage, model) => {
         run.tutor = { model, usage: addUsage(run.tutor.usage, usage) };
       },

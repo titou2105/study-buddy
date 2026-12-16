@@ -101,6 +101,8 @@ export interface ClaudeTutorOptions {
   model?: string;
   /** Appelé avant chaque lecture de page : c'est l'interface qui décide quoi en afficher. */
   onSourceRead?: (url: string) => void;
+  /** Appelé quand le tuteur demande une adresse devinée, refusée sans téléchargement (US-2.10). */
+  onGuessRefused?: (url: string, reason: string) => void;
   /** Appelé une fois par réponse, avec les tokens de tous ses allers-retours (US-1.3). */
   onUsage?: UsageListener;
   /** Client de l'API : le vrai par défaut ; les tests en passent un faux pour ne pas toucher au réseau. */
@@ -112,6 +114,7 @@ export class ClaudeTutor implements Tutor {
   private readonly model: string;
   private readonly onSourceRead: (url: string) => void;
   private readonly onUsage: UsageListener;
+  private readonly onGuessRefused: (url: string, reason: string) => void;
   private readonly messages: Beta.BetaMessageParam[] = [];
   /** Pages lues avec succès pendant la conversation : les seules sources que le tuteur peut citer. */
   private readonly readUrls = new Set<string>();
@@ -131,6 +134,7 @@ export class ClaudeTutor implements Tutor {
     this.model = options.model ?? DEFAULT_MODEL;
     this.onSourceRead = options.onSourceRead ?? (() => {});
     this.onUsage = options.onUsage ?? (() => {});
+    this.onGuessRefused = options.onGuessRefused ?? (() => {});
   }
 
   ask(question: string): Promise<string> {
@@ -232,9 +236,10 @@ export class ClaudeTutor implements Tutor {
     try {
       const { url, cherche } = call.input as { url: string; cherche?: string };
       if (!this.mayOpen(url)) {
-        throw new Error(
-          `Adresse inconnue, devinée : ${url}. Suis un lien (« links ») d'une page déjà lue, ou repars du point de départ du sujet.`,
-        );
+        const reason =
+          `Adresse inconnue, devinée : ${url}. Suis un lien (« links ») d'une page déjà lue, ou repars du point de départ du sujet.`;
+        this.onGuessRefused(url, reason);
+        throw new Error(reason);
       }
       this.onSourceRead(url);
       const page = await this.sources.fetchPage(url, { search: cherche });

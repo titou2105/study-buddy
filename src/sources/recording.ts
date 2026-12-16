@@ -23,6 +23,14 @@ export class RecordingSourceProvider implements SourceProvider {
 
   constructor(private readonly inner: SourceProvider) {}
 
+  /**
+   * Note une adresse devinée que le tuteur a refusée avant tout téléchargement (US-2.10).
+   * Elle compte comme une page en erreur : sinon le jeu de test ne verrait plus les adresses devinées.
+   */
+  recordRefusedGuess(url: string, reason: string): void {
+    this.records.push({ requestedUrl: url, status: "erreur", error: reason });
+  }
+
   async fetchPage(url: string, options?: FetchOptions): Promise<DocPage> {
     try {
       const page = await this.inner.fetchPage(url, options);

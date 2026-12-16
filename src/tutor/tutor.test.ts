@@ -164,9 +164,12 @@ describe("ClaudeTutor ne devine plus les adresses (US-2.10, sans réseau)", () =
   it("refuse une adresse devinée sans la télécharger, et explique quoi faire", async () => {
     const { client, calls } = clientReading([{ url: "https://git-scm.com/book/fr/v2/Git-Bases-Devinee" }]);
     const { sources, fetched } = bookSource();
-    await new ClaudeTutor(sources, { client }).ask("À quoi sert .gitignore ?");
+    const refused: string[] = [];
+    const onGuessRefused = (url: string) => refused.push(url);
+    await new ClaudeTutor(sources, { client, onGuessRefused }).ask("À quoi sert .gitignore ?");
 
     assert.deepEqual(fetched, []);
+    assert.deepEqual(refused, ["https://git-scm.com/book/fr/v2/Git-Bases-Devinee"]);
     assert.equal(toolResult(calls, 1).is_error, true);
     assert.match(toolResult(calls, 1).content, /Adresse inconnue/);
   });
