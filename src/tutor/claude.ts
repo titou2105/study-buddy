@@ -234,7 +234,10 @@ export class ClaudeTutor implements Tutor {
 
   private async runTool(call: Beta.BetaToolUseBlock): Promise<Beta.BetaToolResultBlockParam> {
     try {
-      const { url, cherche } = call.input as { url: string; cherche?: string };
+      // Les arguments viennent du modèle : on ne garde que des chaînes.
+      const input = call.input as { url?: unknown; cherche?: unknown };
+      const url = typeof input.url === "string" ? input.url : "";
+      const cherche = typeof input.cherche === "string" ? input.cherche : undefined;
       if (!this.mayOpen(url)) {
         const reason =
           `Adresse inconnue, devinée : ${url}. Suis un lien (« links ») d'une page déjà lue, ou repars du point de départ du sujet.`;

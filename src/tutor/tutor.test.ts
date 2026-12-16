@@ -187,6 +187,15 @@ describe("ClaudeTutor ne devine plus les adresses (US-2.10, sans réseau)", () =
     assert.equal(toolResult(calls, 2).is_error, undefined);
   });
 
+  it("compte comme devinée une adresse mal encodée, sans planter", async () => {
+    const { client } = clientReading([{ url: "https://git-scm.com/book/fr/v2/100%-faux" }]);
+    const { sources, fetched } = bookSource();
+    const refused: string[] = [];
+    await new ClaudeTutor(sources, { client, onGuessRefused: (u) => refused.push(u) }).ask("Question ?");
+    assert.deepEqual(fetched, []);
+    assert.equal(refused.length, 1);
+  });
+
   it("ouvre directement un article Wikipédia par son titre", async () => {
     const { client } = clientReading([{ url: "https://fr.wikipedia.org/wiki/D%C3%A9riv%C3%A9e" }]);
     const { sources, fetched } = bookSource();

@@ -84,6 +84,15 @@ function commonPathSegments(a: string, b: string): number {
   return n + 1; // +1 : même site vaut mieux qu'un autre site autorisé
 }
 
+/** decodeURIComponent qui ne plante pas sur un « % » isolé (adresse devinée mal encodée). */
+export function safeDecodeComponent(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 /** decodeURI qui ne plante pas sur un « % » isolé. */
 export function safeDecode(url: string): string {
   try {

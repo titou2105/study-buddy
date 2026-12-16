@@ -62,7 +62,7 @@ export class RealSourceProvider implements SourceProvider {
       url: response.url,
       title: extractTitle(html) ?? url,
       excerpt: htmlToExcerpt(html, options.search),
-      links: extractLinks(html, response.url, options.search),
+      links: extractLinks(html, response.url || url, options.search),
     };
   }
 }

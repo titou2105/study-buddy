@@ -1,4 +1,5 @@
 import { excerptAround } from "./excerpt.ts";
+import { safeDecodeComponent } from "./links.ts";
 import type { DocPage } from "./types.ts";
 
 /**
@@ -22,7 +23,7 @@ export function wikipediaArticleTitle(rawUrl: string): string | undefined {
     return undefined;
   }
   if (!url.hostname.endsWith(".wikipedia.org") || !url.pathname.startsWith("/wiki/")) return undefined;
-  const title = decodeURIComponent(url.pathname.slice("/wiki/".length)).replaceAll("_", " ").trim();
+  const title = safeDecodeComponent(url.pathname.slice("/wiki/".length)).replaceAll("_", " ").trim();
   return title || undefined;
 }
 
