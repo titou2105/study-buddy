@@ -1,3 +1,5 @@
+import { excerptAround } from "./excerpt.ts";
+import { safeDecodeComponent } from "./links.ts";
 import type { DocPage } from "./types.ts";
 
 /**
@@ -21,7 +23,7 @@ export function wikipediaArticleTitle(rawUrl: string): string | undefined {
     return undefined;
   }
   if (!url.hostname.endsWith(".wikipedia.org") || !url.pathname.startsWith("/wiki/")) return undefined;
-  const title = decodeURIComponent(url.pathname.slice("/wiki/".length)).replaceAll("_", " ").trim();
+  const title = safeDecodeComponent(url.pathname.slice("/wiki/".length)).replaceAll("_", " ").trim();
   return title || undefined;
 }
 
@@ -33,11 +35,11 @@ interface ExtractsResponse {
 /**
  * Télécharge un article par l'API et renvoie une DocPage dont l'URL est celle, lisible, de l'article
  * (c'est elle que le tuteur cite, pas l'URL technique de l'API).
- * `maxChars` : la limite de taille d'extrait du projet, appliquée ici aussi.
+ * `maxChars` : la limite de taille d'extrait du projet, appliquée ici aussi ; `search` : mot près duquel commencer.
  */
 export async function fetchWikipediaArticle(
   rawUrl: string,
-  options: { userAgent: string; maxChars: number; fetchFn?: FetchFn },
+  options: { userAgent: string; maxChars: number; search?: string; fetchFn?: FetchFn },
 ): Promise<DocPage> {
   const title = wikipediaArticleTitle(rawUrl);
   if (!title) throw new Error(`Pas un article Wikipédia : ${rawUrl}`);
@@ -71,7 +73,7 @@ export async function fetchWikipediaArticle(
   return {
     url: articleUrl(origin, page.title),
     title: page.title,
-    excerpt: cleanExtract(page.extract).slice(0, options.maxChars),
+    excerpt: excerptAround(cleanExtract(page.extract), options.search, options.maxChars),
   };
 }
 

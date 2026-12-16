@@ -12,7 +12,7 @@
 | Judge model | `claude-haiku-5-5` |
 | **Automatic checks** | **20/20 questions passed (100%)** |
 | Faithfulness (judge) | 12 faithful, 6 partial, 2 not judged |
-| Cost of this run | ≈ $0.0501 (368,023 tokens) |
+| Cost of this run | ≈ $0.0943 (817,501 tokens) |
 
 ## How it works
 
@@ -24,78 +24,49 @@
 
 | Question | Checks | Judge |
 |---|---|---|
-| C'est quoi un commit dans Git ? | ✅ pass | partial |
-| Comment créer une nouvelle branche avec git ? | ✅ pass | partial |
+| C'est quoi un commit dans Git ? | ✅ pass | faithful |
+| Comment créer une nouvelle branche avec git ? | ✅ pass | faithful |
 | Quelle différence entre git merge et git rebase ? | ✅ pass | faithful |
 | Comment annuler le dernier commit sans perdre mes modifications ? | ✅ pass | faithful |
 | À quoi sert le fichier .gitignore ? | ✅ pass | partial |
-| Comment résoudre un conflit de merge ? | ✅ pass | partial |
+| Comment résoudre un conflit de merge ? | ✅ pass | faithful |
 | C'est quoi une pull request sur GitHub ? | ✅ pass | faithful |
 | Que fait git stash ? | ✅ pass | faithful |
 | Quelle différence entre git fetch et git pull ? | ✅ pass | faithful |
-| Comment voir l'historique des commits d'un fichier ? | ✅ pass | faithful |
+| Comment voir l'historique des commits d'un fichier ? | ✅ pass | partial |
 | C'est quoi Amazon S3 sur AWS ? | ✅ pass | partial |
 | À quoi sert AWS Lambda ? | ✅ pass | partial |
 | Qu'est-ce qu'une dérivée ? | ✅ pass | faithful |
 | Énonce le théorème de Pythagore. | ✅ pass | faithful |
 | C'est quoi une probabilité conditionnelle ? | ✅ pass | faithful |
-| Pourquoi la Révolution française a-t-elle éclaté en 1789 ? | ✅ pass | faithful |
-| Quelles sont les causes de la Première Guerre mondiale ? | ✅ pass | faithful |
+| Pourquoi la Révolution française a-t-elle éclaté en 1789 ? | ✅ pass | partial |
+| Quelles sont les causes de la Première Guerre mondiale ? | ✅ pass | partial |
 | Comment Napoléon a-t-il fondé son empire ? | ✅ pass | faithful |
 | Quelle est la meilleure recette de crêpes ? | ✅ pass | not judged |
 | Quel temps fera-t-il demain à Montréal ? | ✅ pass | not judged |
 
 ## Details
 
-### git-01: C'est quoi un commit dans Git ?
-
-- Judge: **partial** — L'essentiel (instantané, cycle add/commit, rôle de l'indexation) est appuyé par les extraits. L'affirmation selon laquelle chaque commit garde un message décrivant les changements n'apparaît pas dans les extraits fournis, qui sont coupés avant la commande git commit. Non appuyé : « Chaque commit garde un message décrivant ce qui a changé. ».
-
-### git-02: Comment créer une nouvelle branche avec git ?
-
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilitaires-Git-Branches-dans-un-coup-d-oeil
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Les-branches-en-bref
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Gestion-des-branches
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Les-branches-en-bref
-- Judge: **partial** — Toutes les commandes et comportements décrits (création sans bascule, switch -c, start-point, refus d'écraser sans -f, marquage par étoile) sont appuyés par les pages git-branch et git-switch. La formulation « copie légère / brouillon » est une analogie pédagogique et non une affirmation factuelle inventée. Non appuyé : « Une branche est une copie légère / brouillon du travail ».
-
-### git-03: Quelle différence entre git merge et git rebase ?
-
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Branches-avec-Git-Branches-en-bref
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Utilitaires-Git-Rebaser
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-les-bases
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Rebaser
-- ⚠️ page error (not blocking): https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/incorporating-changes-into-a-pull-request/about-pull-request-merges
-- ⚠️ page error (not blocking): https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/incorporating-changes-into-a-pull-request/about-merge-methods-on-github
-- Judge: **faithful** — Toutes les affirmations sur git rebase et sur les commits à parents multiples issus d'une fusion sont appuyées par les extraits. La réponse signale honnêtement qu'elle ne peut pas décrire git merge, ce qui n'est pas une invention.
-
-### git-04: Comment annuler le dernier commit sans perdre mes modifications ?
-
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Notions-de-base-de-Git-Annuler-des-choses
-- Judge: **faithful** — Toutes les affirmations de la réponse (amend, avertissement sur les commits poussés, description des trois zones, risque de reset --hard) sont appuyées par les extraits des deux pages. La réponse signale honnêtement qu'elle n'a pas trouvé la commande exacte pour le cas 2, sans rien inventer.
-
 ### git-05: À quoi sert le fichier .gitignore ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Bases-Enregistrer-des-modifications-dans-le-d%C3%A9p%C3%B4t
-- Judge: **partial** — L'essentiel (rôle du .gitignore, création à la racine, partage, nécessité de git rm --cached pour les fichiers déjà suivis) est appuyé par la page GitHub. Deux affirmations secondaires ne figurent pas dans les extraits : la règle « une ligne par fichier » et les exemples (fichiers de l'éditeur, mots de passe) ; la page évoque bien les fichiers de sauvegarde de l'éditeur pour la config globale, mais pas les mots de passe. Non appuyé : « Il faut écrire une ligne par fichier ou dossier à ignorer. » ; « Les fichiers temporaires de l'éditeur et les mots de passe sont des exemples de fichiers à ignorer. ».
-
-### git-06: Comment résoudre un conflit de merge ?
-
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Git-Branching-Basic-Branching-and-Merging
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-%3A-les-bases
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions-%3a-les-bases
-- Judge: **partial** — Les marqueurs, la suppression, git merge --abort et la procédure GitHub sont appuyés par les extraits. La définition du conflit (« même ligne ») n'est pas dans les extraits, qui parlent seulement de conflits de fusion sans la préciser, mais c'est une affirmation de cadrage secondaire ; la réponse n'annonce pas de commande qui ne serait pas appuyée. Non appuyé : « Un conflit de merge arrive quand deux branches modifient la même ligne d'un fichier ».
+- Judge: **partial** — Toutes les règles de base (fichier texte, motifs, commentaires, dossiers avec /, négation avec !, création préalable) sont appuyées par la page Pro Git. La mention que les fichiers ignorés n'apparaissent pas dans git status n'est pas dans les extraits, mais c'est une affirmation secondaire qui n'en change pas l'essentiel. Non appuyé : « Les fichiers ignorés n'apparaissent pas dans git status et ne sont pas enregistrés par erreur ».
 
 ### git-10: Comment voir l'historique des commits d'un fichier ?
 
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Visualiser-l-historique-des-validations
-- ⚠️ page error (not blocking): https://git-scm.com/book/fr/v2/Les-bases-de-Git-Afficher-l-historique-des-validations
-- Judge: **faithful** — Les extraits appuient la syntaxe avec chemin, le rôle de --follow (renommages, un seul fichier) et de -p ; l'exemple est une combinaison directe de ces options. La mention du `--` comme séparateur d'options et de chemin n'est pas explicitement dans l'extrait tronqué mais relève de la syntaxe `[[ -- ] <path>]` de la synopsis, donc appuyée. Aucune affirmation inventée.
+- Judge: **partial** — L'essentiel (git log -- chemin, rôle du --, --author, -S) est appuyé par la page. Les options --oneline et -p ne figurent pas dans les extraits fournis, ce sont donc des affirmations secondaires non appuyées ; le tuteur attribue aussi à tort « la même page » à cette liste d'options. Non appuyé : « --oneline affiche un commit par ligne » ; « -p affiche le détail des modifications de chaque commit ».
 
 ### aws-01: C'est quoi Amazon S3 sur AWS ?
 
-- Judge: **partial** — L'essentiel de la réponse (stockage d'objets, classes de stockage, accès privé par défaut, buckets) est appuyé par la page. Seule l'idée de paiement à l'usage n'apparaît pas dans l'extrait fourni, il s'agit d'une affirmation secondaire non appuyée. Non appuyé : « Tu paies ce que tu utilises (à la demande) ».
+- Judge: **partial** — L'essentiel (définition, capacités, cas d'usage) est appuyé par la page. Les affirmations sur l'absence d'entretien du matériel, le paiement à l'usage et l'accès depuis n'importe où ne figurent pas dans les extraits, mais elles restent secondaires. Non appuyé : « Tu n'as pas à acheter ni entretenir le matériel, AWS s'en occupe, et tu paies selon ce que tu stockes » ; « Tu peux récupérer tes fichiers quand tu veux, depuis n'importe où ».
 
 ### aws-02: À quoi sert AWS Lambda ?
 
-- Judge: **partial** — L'essentiel (service sans serveur, déclencheurs, facturation à l'usage, variantes) est appuyé par la page. L'exemple de miniature de photo n'apparaît pas dans les extraits, mais c'est une illustration secondaire et non une affirmation sur la documentation. Non appuyé : « Exemple de miniature créée automatiquement à l'envoi d'une photo dans un stockage ».
+- Judge: **partial** — La finalité (exécuter du code sans gérer de serveurs) est appuyée par la phrase « Run code without thinking about servers » de la page d'accueil. En revanche, la facturation à l'exécution, les déclencheurs (fichier ajouté, appel web) et l'exemple de redimensionnement ne figurent pas dans les extraits, qui ne contiennent que la description d'une ligne et la présentation générale de la documentation. Non appuyé : « Tu paies en fonction de l'exécution réelle, pas d'un serveur qui tourne en permanence » ; « Une fonction peut être déclenchée sur un événement (fichier ajouté, appel web) » ; « Exemple de redimensionnement d'image à l'envoi d'un fichier ».
+
+### histoire-01: Pourquoi la Révolution française a-t-elle éclaté en 1789 ?
+
+- Judge: **partial** — Toutes les affirmations sur la société d'Ancien Régime et la datation de 1789 sont appuyées par l'extrait Wikipédia ; la seule affirmation non appuyée concerne le contenu du dossier Lumni, que les extraits ne couvrent pas (affirmation secondaire). Le tuteur reconnaît honnêtement ne pas avoir la réponse et ne complète pas de mémoire. Non appuyé : « Le dossier Lumni de révisions du bac ne traite pas de 1789. ».
+
+### histoire-02: Quelles sont les causes de la Première Guerre mondiale ?
+
+- Judge: **partial** — L'essentiel (déclencheur de Sarajevo, ultimatum, alliances, nationalisme, rivalités impérialistes) est appuyé par l'article Wikipédia. Trois affirmations secondaires ne figurent pas dans les extraits fournis : la rivalité économique franco-allemande dès 1912, le rôle des Balkans entre Russie et Autriche-Hongrie, et la peur allemande d'une Russie trop forte. Non appuyé : « Rivalité économique franco-allemande qui s'accentue à partir de 1912 » ; « Les Balkans sont une zone de rivalité entre Russie et Autriche-Hongrie, avec la Serbie au milieu » ; « Certains Allemands pensent qu'il vaut mieux faire la guerre avant que la Russie devienne trop forte ».

@@ -339,8 +339,9 @@
         "La question sur .gitignore obtient une réponse sourcée."
       ],
       "size": "M",
-      "status": "todo",
-      "note": "Eval réelle du 2026-12-14 : 18 pages en erreur, surtout des adresses du livre Pro Git FR devinées par le tuteur. Proche du critère « page plus précise » de l'US-1.2."
+      "status": "done",
+      "note": "Eval réelle du 2026-12-14 : 18 pages en erreur, surtout des adresses du livre Pro Git FR devinées par le tuteur. 2026-12-16 : le tuteur suit les liens des pages lues (adresse devinée refusée et comptée en erreur), et un mot « cherche » centre l’extrait. Passage réel : 20/20, 0 page en erreur (contre 17), 12 fidèle, 6 partielle ; git-06 passe à « fidèle », .gitignore sourcé sur la bonne page Pro Git. Coût ≈ 0,09 $ le passage (+80 %, listes de liens).",
+      "doneAt": "2026-12-16"
     },
     {
       "id": "US-3.1",

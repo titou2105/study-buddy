@@ -39,8 +39,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-16 — M1 prévu le 20/12. Dépôt public `titou2105/study-buddy` (historique nettoyé, D11 ; ancien = `study-buddy-archive`, privé). Clé API en place (5 $ prépayés).
-Livrées : US-1.1, US-1.2, US-2.2, US-2.3, US-2.9 (juge : un verdict par affirmation, l'oubli ne compte plus ; 20/20, 12 fidèle, 6 partielle, ≈ 0,05 $ le passage).
-Prochaine étape : US-2.10 (adresses devinées, 17 pages en erreur), dernière US de M1. Côté E6 : US-6.6 (D10).
+Livrées : US-2.9 (juge par affirmation) et US-2.10 (le tuteur suit les liens au lieu de deviner : 0 page en erreur au lieu de 17 ; 20/20, 12 fidèle, 6 partielle, ≈ 0,09 $ le passage).
+Prochaine étape : clore M1 (toutes ses US sont livrées), puis US-2.6 (comparer les modèles). Côté E6 : US-6.6 (D10).
 Blocages : aucun. Vercel rebranché sur le nouveau dépôt. Jalon M4 vide.
 
 ## Décisions

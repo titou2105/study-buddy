@@ -51,6 +51,8 @@ export interface EngineOptions {
   sources?: SourceProvider;
   /** Appelé à chaque page lue : le terminal l'affiche, le web pourra montrer un chargement. */
   onSourceRead?: (url: string) => void;
+  /** Appelé quand le tuteur Claude tente une adresse devinée (le jeu de test la compte en erreur, US-2.10). */
+  onGuessRefused?: (url: string, reason: string) => void;
   /** Appelé après chaque réponse avec les tokens consommés : le terminal en affiche le coût (US-1.3). */
   onUsage?: UsageListener;
 }
@@ -71,7 +73,12 @@ export function readEngineConfig(env: Record<string, string | undefined>): Engin
 export function createEngine(config: EngineConfig, options: EngineOptions = {}): Tutor {
   const sources = options.sources ?? createSourceProvider(config.sources);
   return config.llm === "claude"
-    ? new ClaudeTutor(sources, { model: config.model, onSourceRead: options.onSourceRead, onUsage: options.onUsage })
+    ? new ClaudeTutor(sources, {
+        model: config.model,
+        onSourceRead: options.onSourceRead,
+        onUsage: options.onUsage,
+        onGuessRefused: options.onGuessRefused,
+      })
     : new MockTutor(sources, { onUsage: options.onUsage });
 }
 

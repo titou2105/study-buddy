@@ -12,6 +12,17 @@ export const MOCK_PAGES: Record<string, DocPage> = {
       "Rebaser consiste à rejouer les commits d'une branche par-dessus une autre. " +
       "Contrairement à la fusion (merge), l'historique reste linéaire. " +
       "Règle d'or : ne rebasez jamais des commits déjà poussés sur un dépôt partagé.",
+    // Liens que le vrai tuteur pourrait suivre (US-2.10) : adresses réelles du livre Pro Git FR.
+    links: [
+      {
+        title: "Enregistrer des modifications dans le dépôt",
+        url: "https://git-scm.com/book/fr/v2/Les-bases-de-Git-Enregistrer-des-modifications-dans-le-d%c3%a9p%c3%b4t",
+      },
+      {
+        title: "Branches et fusions : les bases",
+        url: "https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Branches-et-fusions%c2%a0:-les-bases",
+      },
+    ],
   },
   aws: {
     url: "https://docs.aws.amazon.com/fr_fr/AmazonS3/latest/userguide/Welcome.html",
