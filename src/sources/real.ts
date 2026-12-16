@@ -1,9 +1,10 @@
 import { isAllowedUrl } from "../config/subjects.ts";
-import type { DocPage, SourceProvider } from "./types.ts";
+import { excerptAround, MAX_EXCERPT_CHARS } from "./excerpt.ts";
+import { extractLinks } from "./links.ts";
+import type { DocPage, FetchOptions, SourceProvider } from "./types.ts";
 import { type FetchFn, fetchWikipediaArticle, wikipediaArticleTitle } from "./wikipedia.ts";
 
-/** Taille max de l'extrait renvoyé à l'IA : assez pour expliquer, trop peu pour recopier. */
-export const MAX_EXCERPT_CHARS = 6000;
+export { MAX_EXCERPT_CHARS };
 
 /**
  * Identité du robot auprès des sites. Wikimedia demande un moyen de contact :
@@ -28,7 +29,7 @@ export class RealSourceProvider implements SourceProvider {
     this.fetchFn = withReadableNetworkErrors(fetchFn);
   }
 
-  async fetchPage(url: string): Promise<DocPage> {
+  async fetchPage(url: string, options: FetchOptions = {}): Promise<DocPage> {
     if (!isAllowedUrl(url)) {
       throw new Error(`URL refusée (hors liste blanche ou pas en https) : ${url}`);
     }
@@ -38,6 +39,7 @@ export class RealSourceProvider implements SourceProvider {
       return fetchWikipediaArticle(url, {
         userAgent: USER_AGENT,
         maxChars: MAX_EXCERPT_CHARS,
+        search: options.search,
         fetchFn: this.fetchFn,
       });
     }
@@ -59,7 +61,8 @@ export class RealSourceProvider implements SourceProvider {
     return {
       url: response.url,
       title: extractTitle(html) ?? url,
-      excerpt: htmlToExcerpt(html),
+      excerpt: htmlToExcerpt(html, options.search),
+      links: extractLinks(html, response.url, options.search),
     };
   }
 }
@@ -86,9 +89,12 @@ function extractTitle(html: string): string | undefined {
   return title || undefined;
 }
 
-/** Extrait envoyé à l'IA : le texte du contenu principal, plafonné à MAX_EXCERPT_CHARS. */
-export function htmlToExcerpt(html: string): string {
-  return htmlToText(mainContent(html)).slice(0, MAX_EXCERPT_CHARS);
+/**
+ * Extrait envoyé à l'IA : le texte du contenu principal, plafonné à MAX_EXCERPT_CHARS.
+ * Avec `search`, l'extrait commence près du mot cherché (US-2.10).
+ */
+export function htmlToExcerpt(html: string, search?: string): string {
+  return excerptAround(htmlToText(mainContent(html)), search);
 }
 
 /**

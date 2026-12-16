@@ -1,5 +1,5 @@
 import { isAllowedUrl } from "../config/subjects.ts";
-import type { DocPage, SourceProvider } from "./types.ts";
+import type { DocPage, FetchOptions, SourceProvider } from "./types.ts";
 
 /** Une lecture de page notée par le mouchard. */
 export interface FetchRecord {
@@ -23,9 +23,9 @@ export class RecordingSourceProvider implements SourceProvider {
 
   constructor(private readonly inner: SourceProvider) {}
 
-  async fetchPage(url: string): Promise<DocPage> {
+  async fetchPage(url: string, options?: FetchOptions): Promise<DocPage> {
     try {
-      const page = await this.inner.fetchPage(url);
+      const page = await this.inner.fetchPage(url, options);
       this.records.push({ requestedUrl: url, pageUrl: page.url, status: "ok", page });
       return page;
     } catch (err) {
