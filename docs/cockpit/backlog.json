@@ -178,7 +178,8 @@
         "Une clé invalide, un réseau coupé ou un site en erreur affichent un message clair, sans planter l'app."
       ],
       "size": "S",
-      "status": "in_progress"
+      "status": "done",
+      "doneAt": "2026-12-16"
     },
     {
       "id": "US-1.3",

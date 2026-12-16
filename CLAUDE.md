@@ -38,9 +38,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-14 — M1 prévu le 20/12. Dépôt public `titou2105/study-buddy` (historique nettoyé, D11 ; ancien = `study-buddy-archive`, privé). Clé API en place (5 $ prépayés).
-Livrées : US-1.1, US-2.2, US-2.3 avec le vrai Haiku (20/20, 12 fidèle / 6 partielle, ≈ 0,05 $ le passage).
-Prochaine étape : US-1.2 (vrai tuteur, dernière US de M1). Ensuite US-2.9 (juge : invention, pas oubli) et US-2.10 (adresses devinées). Côté E6 : US-6.6 (D10).
+2026-12-16 — M1 prévu le 20/12. Dépôt public `titou2105/study-buddy` (historique nettoyé, D11 ; ancien = `study-buddy-archive`, privé). Clé API en place (5 $ prépayés).
+Livrées : US-1.1, US-1.2 (vrai tuteur vérifié en vrai, messages d'erreur clairs), US-2.2, US-2.3 (20/20, ≈ 0,05 $ le passage).
+Prochaine étape : US-2.9 (juge : invention, pas oubli), puis US-2.10 (adresses devinées), pour finir M1. Côté E6 : US-6.6 (D10).
 Blocages : aucun. Vercel rebranché sur le nouveau dépôt. Jalon M4 vide.
 
 ## Décisions
