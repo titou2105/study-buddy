@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { FetchRecord } from "../sources/recording.ts";
 import type { DocPage } from "../sources/types.ts";
-import { buildJudgePrompt, ClaudeJudge, coherentNote, parseVerdict } from "./claude.ts";
+import { buildJudgePrompt, ClaudeJudge, coherentNote, parseVerdict, unsupportedClaims } from "./claude.ts";
 import { citedPages, createJudge } from "./index.ts";
 import { MockJudge } from "./mock.ts";
 import { describeVerdict } from "./types.ts";
@@ -39,7 +39,14 @@ describe("citedPages", () => {
 describe("parseVerdict", () => {
   it("accepte une note connue et la liste des affirmations non appuyées", () => {
     assert.deepEqual(
-      parseVerdict({ note: "partielle", justification: " Un fait est inventé. ", affirmations_non_appuyees: [" Git a 3 parents. ", ""] }),
+      parseVerdict({
+        note: "partielle",
+        justification: " Un fait est inventé. ",
+        affirmations: [
+          { texte: "Un commit est un instantané.", appuyee: true },
+          { texte: " Git a 3 parents. ", appuyee: false },
+        ],
+      }),
       { note: "partielle", justification: "Un fait est inventé.", unsupported: ["Git a 3 parents."] },
     );
   });
@@ -51,8 +58,23 @@ describe("parseVerdict", () => {
 
   it("note « fidèle » une réponse sans affirmation non appuyée, même si le modèle a dit « partielle »", () => {
     // Cas de la relecture du 2026-12-14 : tout est appuyé, mais un oubli avait fait noter « partielle ».
-    const verdict = parseVerdict({ note: "partielle", justification: "Tout est appuyé, un cas est omis.", affirmations_non_appuyees: [] });
+    const verdict = parseVerdict({ note: "partielle", justification: "Tout est appuyé, un cas est omis.", affirmations: [{ texte: "Un commit est un instantané.", appuyee: true }] });
     assert.equal(verdict.note, "fidèle");
+  });
+});
+
+describe("unsupportedClaims", () => {
+  it("garde seulement les affirmations marquées non appuyées", () => {
+    const claims = unsupportedClaims([
+      { texte: "appuyée", appuyee: true },
+      { texte: "inventée", appuyee: false },
+    ]);
+    assert.deepEqual(claims, ["inventée"]);
+  });
+
+  it("ignore une liste absente ou des entrées mal formées", () => {
+    assert.deepEqual(unsupportedClaims(undefined), []);
+    assert.deepEqual(unsupportedClaims([{ texte: 3, appuyee: false }, null, { texte: " ", appuyee: false }]), []);
   });
 });
 
