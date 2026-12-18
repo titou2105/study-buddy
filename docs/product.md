@@ -41,7 +41,7 @@ Chaque réponse cite une source de confiance, un jeu de test public mesure la fi
 
 ### Le modèle et le coût
 - **Haiku par défaut** (`claude-haiku-5-5`) : environ 0,003 $ par question selon notre estimation, soit quelques centimes par mois.
-- On montera en gamme (Sonnet, Opus) **seulement si c'est peu coûteux et que le jeu de test montre un vrai gain**.
+- On montera en gamme (Sonnet, Opus) **seulement si c'est peu coûteux et que le jeu de test montre un vrai gain**. Pour l'instant, on reste sur Haiku (décision D5).
 - Plafond : **5 $ par mois, démo publique comprise** (quota de questions + limite de dépense dans la console).
 
 ### Ce qu'on ne fera pas
