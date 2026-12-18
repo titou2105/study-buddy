@@ -608,7 +608,7 @@
       "id": "D5",
       "question": "Quel modèle par défaut ?",
       "status": "decided",
-      "decision": "Haiku 5.5 (coût quasi nul). Montée en gamme seulement si peu coûteuse et justifiée par le jeu de test. 2026-12-18 : on reste sur Haiku sans comparer les modèles (US-2.6 abandonnée) : 20/20 et 0 réponse infidèle sur Haiku suffisent, et un passage Sonnet + Opus coûterait autant que le crédit prépayé (≈ 4 à 6 $).",
+      "decision": "Haiku 5.5 (coût quasi nul). Montée en gamme seulement si peu coûteuse et justifiée par le jeu de test. 2026-12-18 : on reste sur Haiku sans comparer les modèles (US-2.6 abandonnée) : 20/20 et 0 réponse infidèle sur Haiku suffisent, et un passage Sonnet + Opus coûterait autant que le crédit prépayé (≈ 4 à 6 $, estimé d'après le passage Haiku).",
       "date": "2026-11-13",
       "related": [
         "US-1.1"
@@ -706,7 +706,7 @@
       "id": "R3",
       "risk": "Qualité : Haiku peut être moins bon sur les questions difficiles.",
       "impact": "medium",
-      "mitigation": "Le jeu de test le mesure ; montée en gamme seulement si un score baisse (comparaison des modèles abandonnée, D5)."
+      "mitigation": "Le jeu de test le mesure ; si un score baisse, rouvrir la comparaison des modèles (abandonnée pour l'instant, D5)."
     },
     {
       "id": "R4",
