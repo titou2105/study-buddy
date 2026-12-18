@@ -48,13 +48,6 @@
       "goal": "Export de leçon sourcée, exploité par une skill /contenu (HTML, images, scripts vidéo).",
       "targetDate": null,
       "estimate": "Plus tard"
-    },
-    {
-      "id": "LATER",
-      "title": "Plus tard",
-      "goal": "EPIC pas encore planifiés dans un jalon.",
-      "targetDate": null,
-      "estimate": null
     }
   ],
   "epics": [
@@ -105,12 +98,6 @@
       "milestone": "M5",
       "title": "Partage",
       "description": "Transformer une leçon en matière première sourcée pour des contenus partageables."
-    },
-    {
-      "id": "E8",
-      "milestone": "LATER",
-      "title": "Choix du modèle",
-      "description": "Décider avec des chiffres si un modèle plus puissant que Haiku vaut son coût."
     }
   ],
   "stories": [
@@ -281,16 +268,6 @@
       "status": "done",
       "note": "Should. 2026-11-26 : garde-fou dans le code (réponse sans page lue bloquée) + prompt précisé + mock poli. Vérifié en mock et sur vraies sources (eval 20/20, 63 tests). Comportement du vrai Claude à confirmer pendant US-1.2.",
       "doneAt": "2026-11-26"
-    },
-    {
-      "id": "US-2.6",
-      "epic": "E8",
-      "title": "Comparer les modèles",
-      "story": "En tant que Thomas, je veux passer le jeu de test sur Haiku, Sonnet et Opus, afin de décider avec des chiffres si monter en gamme vaut son coût.",
-      "criteria": [],
-      "size": "S",
-      "status": "todo",
-      "note": "Could : plus tard, si le temps le permet. 2026-12-12 : coupée du périmètre de M1 (règle de coupe), ne bloque pas sa clôture. 2026-12-18 : déplacée de E2 vers E8 (plus tard) à la clôture de M1."
     },
     {
       "id": "US-2.7",
@@ -631,11 +608,10 @@
       "id": "D5",
       "question": "Quel modèle par défaut ?",
       "status": "decided",
-      "decision": "Haiku 5.5 (coût quasi nul). Montée en gamme seulement si peu coûteuse et justifiée par le jeu de test.",
+      "decision": "Haiku 5.5 (coût quasi nul). Montée en gamme seulement si peu coûteuse et justifiée par le jeu de test. 2026-12-18 : on reste sur Haiku sans comparer les modèles (US-2.6 abandonnée) : 20/20 et 0 réponse infidèle sur Haiku suffisent, et un passage Sonnet + Opus coûterait autant que le crédit prépayé (≈ 4 à 6 $).",
       "date": "2026-11-13",
       "related": [
-        "US-1.1",
-        "US-2.6"
+        "US-1.1"
       ]
     },
     {
@@ -730,7 +706,7 @@
       "id": "R3",
       "risk": "Qualité : Haiku peut être moins bon sur les questions difficiles.",
       "impact": "medium",
-      "mitigation": "Le jeu de test le mesure ; montée en gamme si le gain le justifie (US-2.6)."
+      "mitigation": "Le jeu de test le mesure ; montée en gamme seulement si un score baisse (comparaison des modèles abandonnée, D5)."
     },
     {
       "id": "R4",

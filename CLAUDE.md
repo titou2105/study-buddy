@@ -39,12 +39,12 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-18 — **M1 « Fiable et mesuré » clos** (prévu le 20/12) : Haiku réel, 20 questions, juge, rapport publié (20/20, 12 fidèle, 6 partielle, ≈ 0,09 $). Jalon en cours : M2 (5/7, prévu le 24/12).
-US-2.6 (comparer les modèles, Could) sortie de M1 vers l'EPIC E8 « Choix du modèle », jalon LATER.
-Prochaine étape : US-2.6, ou US-6.6 côté E6 (D10). Le cockpit propose US-3.4 (M2).
+On reste sur Haiku : US-2.6 (comparer les modèles) abandonnée, décision notée dans D5.
+Prochaine étape : US-6.6 côté E6 (D10). Le cockpit propose US-3.4 (M2).
 Blocages : aucun. Dépôt public `titou2105/study-buddy` (D11), clé API en place (5 $ prépayés). Jalon M4 vide.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
 
 ## Feuille de route
-Jalons M0 (Socle, fait), M1 (Fiable et mesuré, fait) à M5 (Partage), plus LATER (non planifié) : le détail et l'avancement sont dans le cockpit (`docs/cockpit/index.html`).
+Jalons M0 (Socle, fait), M1 (Fiable et mesuré, fait) à M5 (Partage) : le détail et l'avancement sont dans le cockpit (`docs/cockpit/index.html`).
