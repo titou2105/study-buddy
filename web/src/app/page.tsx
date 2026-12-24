@@ -2,7 +2,7 @@ import type { SubjectChip } from "@/components/ask-form";
 import { HomeTabs } from "@/components/home-tabs";
 import { ModeBanner } from "@/components/mode-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { readEngineConfig, SUBJECTS } from "@/lib/engine";
+import { DAILY_QUESTION_LIMIT, readOnlineConfig, SUBJECTS } from "@/lib/engine";
 
 /** Une question d'exemple par sujet (cliquer sur un sujet la met dans le champ). */
 const EXAMPLES: Record<string, string> = {
@@ -14,7 +14,7 @@ const EXAMPLES: Record<string, string> = {
 
 /** Page d'accueil : poser une question (US-3.2) ou suivre un parcours (US-3.5), toujours avec les sources. */
 export default function Home() {
-  const { llm } = readEngineConfig(process.env);
+  const { engine } = readOnlineConfig(process.env);
   const subjects: SubjectChip[] = SUBJECTS.map((s) => ({
     id: s.id,
     label: s.label,
@@ -30,7 +30,7 @@ export default function Home() {
 
       <main className="flex flex-col gap-6 pt-6 sm:pt-12">
         <div className="flex flex-col items-start gap-3">
-          <ModeBanner mode={llm} />
+          <ModeBanner mode={engine.llm} dailyLimit={DAILY_QUESTION_LIMIT} />
           <h1 className="text-3xl leading-tight sm:text-4xl">
             Pose ta question.
             <br />

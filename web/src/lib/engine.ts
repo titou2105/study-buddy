@@ -7,13 +7,17 @@
 import "server-only";
 
 export {
+  askOnline,
   createEngine,
+  DAILY_QUESTION_LIMIT,
   friendlyError,
+  MemoryQuotaCounter,
   parsePathStep,
-  readEngineConfig,
-  runPathStep,
+  readOnlineConfig,
+  runPathStepOnline,
   structureAnswer,
   SUBJECTS,
-  type EngineConfig,
-  type StructuredAnswer,
+  type OnlineAnswer,
+  type OnlineDeps,
+  type PathStep,
 } from "../../../src/engine/index.ts";

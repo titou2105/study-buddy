@@ -1,5 +1,6 @@
 import { MAX_QUESTION_LENGTH, type AskResponse } from "@/lib/ask-types";
-import { createEngine, friendlyError, readEngineConfig, structureAnswer } from "@/lib/engine";
+import { friendlyError } from "@/lib/engine";
+import { answerQuestion } from "@/lib/online";
 
 /**
  * POST /api/ask — une question, une réponse (US-3.2).
@@ -14,10 +15,9 @@ export async function POST(request: Request): Promise<Response> {
     return reply({ error: `Ta question est trop longue (${MAX_QUESTION_LENGTH} caractères au plus).` }, 400);
   }
 
-  // La config vient des variables d'environnement du serveur : mock par défaut, gratuit et sans clé.
+  // Démo par défaut, gratuite et sans clé ; le quota du vrai tuteur est contrôlé dans `answerQuestion`.
   try {
-    const tutor = createEngine(readEngineConfig(process.env));
-    return reply(structureAnswer(await tutor.ask(question)));
+    return reply(await answerQuestion(question));
   } catch (error) {
     // Le détail reste dans les journaux du serveur ; le visiteur reçoit un message simple.
     console.error("[api/ask]", error);

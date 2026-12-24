@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/notice";
 import { Sources } from "@/components/sources";
 import { MAX_QUESTION_LENGTH, type AskResponse } from "@/lib/ask-types";
 
@@ -19,7 +20,7 @@ type State =
   | { kind: "idle" }
   | { kind: "loading"; question: string }
   | { kind: "error"; message: string }
-  | { kind: "answer"; question: string; text: string; sources: string[] };
+  | { kind: "answer"; question: string; text: string; sources: string[]; notice?: string };
 
 /** Le champ de question et la réponse sourcée (US-3.2). */
 export function AskForm({ subjects }: { subjects: SubjectChip[] }) {
@@ -121,6 +122,7 @@ function AnswerArea({ state }: { state: State }) {
   return (
     <article className="glass rounded-2xl p-4" aria-live="polite">
       <p className="mb-2 font-bold">{state.question}</p>
+      <Notice text={state.notice} />
       <p className="whitespace-pre-wrap break-words">{state.text}</p>
       <Sources urls={state.sources} />
     </article>

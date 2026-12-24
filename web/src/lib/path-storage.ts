@@ -39,6 +39,7 @@ function isTurn(value: unknown): value is PathTurn {
   return (
     (turn?.role === "user" || turn?.role === "tutor") &&
     typeof turn.text === "string" &&
+    (turn.notice === undefined || typeof turn.notice === "string") &&
     (turn.sources === undefined ||
       (Array.isArray(turn.sources) && turn.sources.every((s) => typeof s === "string")))
   );

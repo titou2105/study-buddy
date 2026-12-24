@@ -1,10 +1,10 @@
 import type { TutorMode } from "@/lib/ask-types";
 
 /** Bandeau qui dit honnêtement au visiteur à quoi il parle (critère 3 de l'US-3.2). */
-export function ModeBanner({ mode }: { mode: TutorMode }) {
+export function ModeBanner({ mode, dailyLimit }: { mode: TutorMode; dailyLimit: number }) {
   const label =
     mode === "claude"
-      ? "Vrai tuteur : Claude lit les sites officiels"
+      ? `Vrai tuteur : Claude lit les sites officiels (${dailyLimit} questions par jour, tous visiteurs confondus)`
       : "Démo : réponses fictives, sans IA (mode mock)";
   return (
     <p

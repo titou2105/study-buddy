@@ -19,10 +19,12 @@ export interface PathTurn {
   text: string;
   /** Sources de ce message (seulement pour le tuteur), gardées pour l'affichage. */
   sources?: string[];
+  /** Avertissement affiché avec ce message : la démo a remplacé le vrai tuteur (US-3.4). */
+  notice?: string;
 }
 
 /** Réponse des routes `/api/ask` et `/api/path` : soit la réponse du tuteur, soit un message d'erreur lisible. */
-export type AskResponse = { text: string; sources: string[] } | { error: string };
+export type AskResponse = { text: string; sources: string[]; notice?: string } | { error: string };
 
 /** Les deux modes affichés dans le bandeau. */
 export type TutorMode = "mock" | "claude";
