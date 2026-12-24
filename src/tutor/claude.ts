@@ -10,8 +10,16 @@ import type { Tutor, Turn, UsageListener } from "./types.ts";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 
-/** Garde-fou : nombre max d'allers-retours outil <-> IA pour une seule réponse. */
-const MAX_TOOL_ROUNDS = 8;
+/** Plafonds d'une réponse : ils bornent son coût. */
+export interface AnswerLimits {
+  /** Tokens écrits par Claude à chaque aller-retour, réflexion comprise. */
+  maxTokens: number;
+  /** Nombre max d'allers-retours outil <-> IA pour une seule réponse. */
+  maxToolRounds: number;
+}
+
+/** Plafonds du terminal et du jeu de test ; le web en a de plus bas (US-3.4). */
+const DEFAULT_LIMITS: AnswerLimits = { maxTokens: 16000, maxToolRounds: 8 };
 
 /** Modèle par défaut : Haiku, quasi gratuit (décision du 2026-11-13, vision v2). */
 export const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -99,6 +107,8 @@ Mode parcours (quand on te le demande) :
 export interface ClaudeTutorOptions {
   /** Modèle Claude (Haiku 5.5 par défaut). */
   model?: string;
+  /** Plafonds de la réponse (larges par défaut). */
+  limits?: AnswerLimits;
   /** Appelé avant chaque lecture de page : c'est l'interface qui décide quoi en afficher. */
   onSourceRead?: (url: string) => void;
   /** Appelé quand le tuteur demande une adresse devinée, refusée sans téléchargement (US-2.10). */
@@ -112,6 +122,7 @@ export interface ClaudeTutorOptions {
 export class ClaudeTutor implements Tutor {
   private readonly client: Pick<Anthropic, "beta">;
   private readonly model: string;
+  private readonly limits: AnswerLimits;
   private readonly onSourceRead: (url: string) => void;
   private readonly onUsage: UsageListener;
   private readonly onGuessRefused: (url: string, reason: string) => void;
@@ -132,6 +143,7 @@ export class ClaudeTutor implements Tutor {
   ) {
     this.client = options.client ?? new Anthropic();
     this.model = options.model ?? DEFAULT_MODEL;
+    this.limits = options.limits ?? DEFAULT_LIMITS;
     this.onSourceRead = options.onSourceRead ?? (() => {});
     this.onUsage = options.onUsage ?? (() => {});
     this.onGuessRefused = options.onGuessRefused ?? (() => {});
@@ -182,10 +194,10 @@ export class ClaudeTutor implements Tutor {
   private async runAgentLoop(userText: string, usage: TokenUsage & { model: string }): Promise<string> {
     this.messages.push({ role: "user", content: userText });
 
-    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+    for (let round = 0; round < this.limits.maxToolRounds; round++) {
       const response = await this.client.beta.messages.create({
         model: this.model,
-        max_tokens: 16000,
+        max_tokens: this.limits.maxTokens,
         system: buildSystemPrompt(),
         tools: [READ_DOC_TOOL],
         output_config: { effort: "medium" },

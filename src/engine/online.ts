@@ -1,0 +1,129 @@
+import { resolveModel, type AnswerLimits } from "../tutor/claude.ts";
+import type { Tutor, Turn } from "../tutor/types.ts";
+import type { EngineConfig } from "./index.ts";
+import { runPathStep, type PathStep } from "./path.ts";
+import { DAILY_QUESTION_LIMIT, reserveQuestion, type QuotaCounter } from "./quota.ts";
+
+/**
+ * Le tuteur de la page web (US-3.4) : la démo par défaut, le vrai tuteur seulement si tout est réglé
+ * exprès et s'il reste du quota. Le terminal et le jeu de test ne passent pas par ici.
+ */
+
+/** Plafonds d'une réponse en ligne, pour borner son coût. Le terminal garde ses limites plus larges. */
+export const ONLINE_LIMITS: AnswerLimits = { maxTokens: 4000, maxToolRounds: 6 };
+
+/** Longueur totale du fil de parcours renvoyé à Claude : chaque message fait repayer tout le fil. */
+export const ONLINE_HISTORY_CHARS = 24_000;
+
+/** La démo ne touche ni à Claude ni au réseau. */
+const DEMO: Pick<EngineConfig, "llm" | "sources"> = { llm: "mock", sources: "mock" };
+
+export interface OnlineConfig {
+  engine: EngineConfig;
+  /** Réglages qui manquent alors que le vrai tuteur est demandé (des noms, jamais de valeurs). */
+  missing: string[];
+}
+
+/**
+ * Lit les réglages du web. Le vrai tuteur demande `ONLINE_TUTOR=on` ET tous les autres réglages :
+ * une clé posée seule, ou un oubli, laisse la démo en place.
+ */
+export function readOnlineConfig(env: Record<string, string | undefined>): OnlineConfig {
+  const model = resolveModel(env.CLAUDE_MODEL);
+  const demo: EngineConfig = { ...DEMO, model };
+  if (env.ONLINE_TUTOR !== "on") return { engine: demo, missing: [] };
+
+  const missing: string[] = [];
+  if (env.LLM_PROVIDER !== "claude") missing.push("LLM_PROVIDER=claude");
+  // Sans vraies pages, le vrai tuteur citerait des textes fictifs comme s'ils étaient officiels.
+  if (env.SOURCE_PROVIDER !== "real") missing.push("SOURCE_PROVIDER=real");
+  if (!env.ANTHROPIC_API_KEY?.trim()) missing.push("ANTHROPIC_API_KEY");
+  // Sur Vercel, chaque copie du serveur a sa propre mémoire : le compteur y repartirait sans cesse de zéro.
+  if (env.QUOTA_COUNTER !== "memory" || env.VERCEL) missing.push("QUOTA_COUNTER (compteur partagé, décision D12)");
+
+  return missing.length > 0
+    ? { engine: demo, missing }
+    : { engine: { llm: "claude", sources: "real", model }, missing };
+}
+
+export interface OnlineDeps {
+  counter: QuotaCounter;
+  createTutor: (config: EngineConfig, limits?: AnswerLimits) => Tutor;
+  now?: () => Date;
+  /** Prévenu quand le compteur est en panne : le serveur l'écrit dans ses journaux. */
+  onCounterError?: (error: unknown) => void;
+}
+
+export interface OnlineAnswer {
+  text: string;
+  /** Présent quand la démo a remplacé le vrai tuteur : à montrer au visiteur. */
+  notice?: string;
+}
+
+/** Une question libre. */
+export function askOnline(config: EngineConfig, question: string, deps: OnlineDeps): Promise<OnlineAnswer> {
+  return answerOnline(config, deps, (tutor) => tutor.ask(question));
+}
+
+/** Une étape de parcours. */
+export function runPathStepOnline(config: EngineConfig, step: PathStep, deps: OnlineDeps): Promise<OnlineAnswer> {
+  return answerOnline(config, deps, (tutor, isReal) =>
+    runPathStep(tutor, isReal ? { ...step, history: historyForClaude(step.history) } : step),
+  );
+}
+
+/**
+ * Le ticket est pris avant de créer le vrai tuteur. Il n'est pas rendu si Claude échoue ensuite :
+ * un appel raté peut avoir coûté, et une panne ne doit pas permettre des essais sans fin.
+ */
+async function answerOnline(
+  config: EngineConfig,
+  deps: OnlineDeps,
+  play: (tutor: Tutor, isReal: boolean) => Promise<string>,
+): Promise<OnlineAnswer> {
+  const demo: EngineConfig = { ...config, ...DEMO };
+  if (config.llm !== "claude") return { text: await play(deps.createTutor(demo), false) };
+
+  const reservation = await reserveQuestion(deps.counter, deps.now?.() ?? new Date());
+  if (reservation.status === "granted") {
+    return { text: await play(deps.createTutor(config, ONLINE_LIMITS), true) };
+  }
+  if (reservation.status === "unavailable") deps.onCounterError?.(reservation.error);
+  return {
+    text: await play(deps.createTutor(demo), false),
+    notice: reservation.status === "exhausted" ? EXHAUSTED_NOTICE : UNAVAILABLE_NOTICE,
+  };
+}
+
+const EXHAUSTED_NOTICE =
+  `Le vrai tuteur a atteint ses ${DAILY_QUESTION_LIMIT} questions du jour. Il revient après minuit (heure de Paris). ` +
+  "En attendant, voici une réponse de démo, fictive.";
+const UNAVAILABLE_NOTICE =
+  "Le vrai tuteur est indisponible pour le moment. En attendant, voici une réponse de démo, fictive.";
+
+/**
+ * Prépare le fil pour Claude : sans les réponses de démo (fictives, il les prendrait pour les siennes),
+ * et raccourci au plan suivi des derniers échanges. Renvoie un fil vide si le plan lui-même vient de
+ * la démo : le parcours redémarre alors avec un vrai plan.
+ */
+export function historyForClaude(history: Turn[], maxChars = ONLINE_HISTORY_CHARS): Turn[] {
+  const [plan, ...rest] = history;
+  if (!plan || isDemo(plan)) return [];
+
+  const kept: Turn[] = [];
+  let size = plan.text.length;
+  // Le reste va par paires (visiteur, tuteur) : on remonte depuis la plus récente.
+  for (let i = rest.length - 2; i >= 0; i -= 2) {
+    const [user, tutor] = [rest[i], rest[i + 1]];
+    if (isDemo(tutor)) continue;
+    size += user.text.length + tutor.text.length;
+    if (size > maxChars) break;
+    kept.unshift(user, tutor);
+  }
+  return [plan, ...kept];
+}
+
+/** Toutes les réponses du tuteur fictif commencent par ce repère. */
+function isDemo(turn: Turn): boolean {
+  return turn.text.startsWith("[mock]");
+}

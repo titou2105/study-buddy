@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-24",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -387,7 +387,7 @@
         "Le coût d'une semaine de démo est vérifié dans la console et reste dans le budget."
       ],
       "size": "S",
-      "status": "todo"
+      "status": "in_progress"
     },
     {
       "id": "US-3.5",

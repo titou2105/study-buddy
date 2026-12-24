@@ -1,7 +1,7 @@
 import { MockSourceProvider } from "../sources/mock.ts";
 import { RealSourceProvider } from "../sources/real.ts";
 import type { SourceProvider } from "../sources/types.ts";
-import { ClaudeTutor, resolveModel } from "../tutor/claude.ts";
+import { ClaudeTutor, resolveModel, type AnswerLimits } from "../tutor/claude.ts";
 import { MockTutor } from "../tutor/mock.ts";
 import type { Tutor, UsageListener } from "../tutor/types.ts";
 
@@ -33,6 +33,15 @@ export {
   type Progress,
   type ProgressStore,
 } from "./progress.ts";
+export {
+  askOnline,
+  readOnlineConfig,
+  runPathStepOnline,
+  type OnlineAnswer,
+  type OnlineConfig,
+  type OnlineDeps,
+} from "./online.ts";
+export { DAILY_QUESTION_LIMIT, MemoryQuotaCounter, type QuotaCounter } from "./quota.ts";
 export type { DocPage, SourceProvider } from "../sources/types.ts";
 export { SUBJECTS } from "../config/subjects.ts";
 export { structureAnswer, type StructuredAnswer } from "./answer.ts";
@@ -55,6 +64,8 @@ export interface EngineOptions {
   onGuessRefused?: (url: string, reason: string) => void;
   /** Appelé après chaque réponse avec les tokens consommés : le terminal en affiche le coût (US-1.3). */
   onUsage?: UsageListener;
+  /** Plafonds d'une réponse de Claude (le web les abaisse, US-3.4). */
+  limits?: AnswerLimits;
 }
 
 /**
@@ -75,6 +86,7 @@ export function createEngine(config: EngineConfig, options: EngineOptions = {}):
   return config.llm === "claude"
     ? new ClaudeTutor(sources, {
         model: config.model,
+        limits: options.limits,
         onSourceRead: options.onSourceRead,
         onUsage: options.onUsage,
         onGuessRefused: options.onGuessRefused,
