@@ -1,7 +1,7 @@
 import { MockSourceProvider } from "../sources/mock.ts";
 import { RealSourceProvider } from "../sources/real.ts";
 import type { SourceProvider } from "../sources/types.ts";
-import { ClaudeTutor, resolveModel, type AnswerLimits } from "../tutor/claude.ts";
+import { ClaudeTutor, resolveModel, type AnswerLimits, type ClaudeTutorOptions } from "../tutor/claude.ts";
 import { MockTutor } from "../tutor/mock.ts";
 import type { Tutor, UsageListener } from "../tutor/types.ts";
 
@@ -66,6 +66,8 @@ export interface EngineOptions {
   onUsage?: UsageListener;
   /** Plafonds d'une réponse de Claude (le web les abaisse, US-3.4). */
   limits?: AnswerLimits;
+  /** Client de l'API Claude : les tests en injectent un faux. */
+  client?: ClaudeTutorOptions["client"];
 }
 
 /**
@@ -87,6 +89,7 @@ export function createEngine(config: EngineConfig, options: EngineOptions = {}):
     ? new ClaudeTutor(sources, {
         model: config.model,
         limits: options.limits,
+        client: options.client,
         onSourceRead: options.onSourceRead,
         onUsage: options.onUsage,
         onGuessRefused: options.onGuessRefused,

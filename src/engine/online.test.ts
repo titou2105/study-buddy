@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { MockSourceProvider } from "../sources/mock.ts";
 import { ClaudeTutor, type AnswerLimits, type ClaudeTutorOptions } from "../tutor/claude.ts";
 import type { Turn } from "../tutor/types.ts";
-import { createEngine, type EngineConfig } from "./index.ts";
+import type { EngineConfig } from "./index.ts";
 import {
   askOnline,
   historyForClaude,
@@ -43,10 +43,7 @@ function setup(counter: QuotaCounter = new MemoryQuotaCounter(), modelError?: Er
     counter,
     now: () => clock.now,
     onCounterError: (error) => counterErrors.push(error),
-    createTutor: (config, limits) =>
-      config.llm === "claude"
-        ? new ClaudeTutor(new MockSourceProvider(), { client, limits })
-        : createEngine(config),
+    client,
   };
   return { deps, modelCalls, counterErrors, clock };
 }
@@ -71,6 +68,13 @@ describe("askOnline (quota contrôlé avant le modèle)", () => {
 
     clock.now = new Date("2026-12-24T23:00:00Z"); // minuit à Paris
     assert.deepEqual(await askOnline(REAL, QUESTION, deps), { text: REAL_ANSWER });
+  });
+
+  it("le repli en démo ne va pas sur le réseau", async (t) => {
+    const network = t.mock.method(globalThis, "fetch", () => Promise.reject(new Error("réseau interdit")));
+    const { deps } = setup({ increment: () => Promise.reject(new Error("panne")) });
+    assert.match((await askOnline(REAL, QUESTION, deps)).text, /D'après la doc officielle/);
+    assert.equal(network.mock.callCount(), 0);
   });
 
   it("compteur en panne : démo et avertissement, modèle jamais appelé", async () => {
@@ -146,6 +150,22 @@ describe("runPathStepOnline (le parcours partage le même quota)", () => {
   });
 });
 
+describe("parcours commencé en démo, puis retour du vrai tuteur", () => {
+  it("redémarre une seule fois avec un vrai plan, puis avance", async () => {
+    const { deps, modelCalls } = setup();
+    const history: Turn[] = [{ role: "tutor", text: "[mock] Parcours" }];
+
+    const plan = await runPathStepOnline(REAL, { topic: "git", history, message: "suivant" }, deps);
+    history.push({ role: "user", text: "suivant" }, { role: "tutor", text: plan.text });
+    await runPathStepOnline(REAL, { topic: "git", history, message: "leçon une" }, deps);
+
+    const second = JSON.stringify(modelCalls[1].messages);
+    assert.ok(second.includes(REAL_ANSWER), "le vrai plan est renvoyé à Claude");
+    assert.ok(second.includes("leçon une"), "le message du visiteur n'est pas ignoré");
+    assert.doesNotMatch(second, /\[mock\]/);
+  });
+});
+
 describe("historyForClaude (fil raccourci)", () => {
   const pair = (n: number): Turn[] => [
     { role: "user", text: `q${n}`.padEnd(10) },
@@ -157,8 +177,12 @@ describe("historyForClaude (fil raccourci)", () => {
     assert.deepEqual(historyForClaude([plan, ...pair(1), ...pair(2), ...pair(3)], 50), [plan, ...pair(2), ...pair(3)]);
   });
 
-  it("repart de zéro si le plan vient de la démo", () => {
-    assert.deepEqual(historyForClaude([{ role: "tutor", text: "[mock] Parcours" }, ...pair(1)]), []);
+  it("est vide sans vrai plan, sinon part du premier vrai plan", () => {
+    const demo: Turn = { role: "tutor", text: "[mock] Parcours" };
+    const next: Turn = { role: "user", text: "suivant" };
+    assert.deepEqual(historyForClaude([demo]), []);
+    assert.deepEqual(historyForClaude([demo, next, demo]), []);
+    assert.deepEqual(historyForClaude([demo, next, plan, ...pair(1)]), [plan, ...pair(1)]);
   });
 });
 

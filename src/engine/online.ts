@@ -1,6 +1,6 @@
 import { resolveModel, type AnswerLimits } from "../tutor/claude.ts";
 import type { Tutor, Turn } from "../tutor/types.ts";
-import type { EngineConfig } from "./index.ts";
+import { createEngine, type EngineConfig, type EngineOptions } from "./index.ts";
 import { runPathStep, type PathStep } from "./path.ts";
 import { DAILY_QUESTION_LIMIT, reserveQuestion, type QuotaCounter } from "./quota.ts";
 
@@ -48,7 +48,8 @@ export function readOnlineConfig(env: Record<string, string | undefined>): Onlin
 
 export interface OnlineDeps {
   counter: QuotaCounter;
-  createTutor: (config: EngineConfig, limits?: AnswerLimits) => Tutor;
+  /** Le vrai modèle par défaut ; les tests en injectent un faux. */
+  client?: EngineOptions["client"];
   now?: () => Date;
   /** Prévenu quand le compteur est en panne : le serveur l'écrit dans ses journaux. */
   onCounterError?: (error: unknown) => void;
@@ -82,15 +83,16 @@ async function answerOnline(
   play: (tutor: Tutor, isReal: boolean) => Promise<string>,
 ): Promise<OnlineAnswer> {
   const demo: EngineConfig = { ...config, ...DEMO };
-  if (config.llm !== "claude") return { text: await play(deps.createTutor(demo), false) };
+  if (config.llm !== "claude") return { text: await play(createEngine(demo), false) };
 
   const reservation = await reserveQuestion(deps.counter, deps.now?.() ?? new Date());
   if (reservation.status === "granted") {
-    return { text: await play(deps.createTutor(config, ONLINE_LIMITS), true) };
+    const tutor = createEngine(config, { client: deps.client, limits: ONLINE_LIMITS });
+    return { text: await play(tutor, true) };
   }
   if (reservation.status === "unavailable") deps.onCounterError?.(reservation.error);
   return {
-    text: await play(deps.createTutor(demo), false),
+    text: await play(createEngine(demo), false),
     notice: reservation.status === "exhausted" ? EXHAUSTED_NOTICE : UNAVAILABLE_NOTICE,
   };
 }
@@ -103,12 +105,13 @@ const UNAVAILABLE_NOTICE =
 
 /**
  * Prépare le fil pour Claude : sans les réponses de démo (fictives, il les prendrait pour les siennes),
- * et raccourci au plan suivi des derniers échanges. Renvoie un fil vide si le plan lui-même vient de
- * la démo : le parcours redémarre alors avec un vrai plan.
+ * et raccourci au plan suivi des derniers échanges. Un parcours commencé en démo redémarre avec un vrai
+ * plan : le fil est vide au premier message, puis il part de ce vrai plan aux messages suivants.
  */
 export function historyForClaude(history: Turn[], maxChars = ONLINE_HISTORY_CHARS): Turn[] {
-  const [plan, ...rest] = history;
-  if (!plan || isDemo(plan)) return [];
+  const start = history.findIndex((turn) => turn.role === "tutor" && !isDemo(turn));
+  if (start === -1) return [];
+  const [plan, ...rest] = history.slice(start);
 
   const kept: Turn[] = [];
   let size = plan.text.length;

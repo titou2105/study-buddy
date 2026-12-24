@@ -6,7 +6,6 @@ import "server-only";
 import type { AskResponse } from "@/lib/ask-types";
 import {
   askOnline,
-  createEngine,
   MemoryQuotaCounter,
   readOnlineConfig,
   runPathStepOnline,
@@ -22,7 +21,6 @@ const shared = globalThis as typeof globalThis & { studyBuddyQuota?: MemoryQuota
 const deps: OnlineDeps = {
   // Seule version à ce jour. Le compteur partagé d'un service externe se branchera ici (décision D12).
   counter: (shared.studyBuddyQuota ??= new MemoryQuotaCounter()),
-  createTutor: (config, limits) => createEngine(config, { limits }),
   onCounterError: (error) => console.error("[quota] compteur en panne, repli sur la démo", error),
 };
 
