@@ -13,7 +13,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - Lancer : `npm start` (terminal) · `npm run web` (web, http://localhost:3000) · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app ; `-- --report` écrit `docs/reliability-report.md`)
 - Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
-- Cockpit public (page web `/cockpit`) : `npm run cockpit:public` après chaque modification de `backlog.json` ou `product.md`, sinon `npm test` échoue. Seul ce qui est listé dans `src/cockpit/selection.ts` est publié
+- Cockpit public (page web `/cockpit`) : `npm run cockpit:public` après chaque modification de `backlog.json` ou `product.md`, sinon `npm test` échoue. Seul ce qui est listé dans `src/cockpit/selection.ts` est publié ; relire `git diff web/src/content/cockpit.json` avant de commiter
 
 ## Structure
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`

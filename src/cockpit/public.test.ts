@@ -57,6 +57,12 @@ describe("buildPublicCockpit", () => {
     assert.throws(() => buildPublicCockpit(backlog, VISION, sampleSelection()), /adresse e-mail/);
   });
 
+  it("repère un chemin Windows dans le contenu généré, pas seulement en texte brut", () => {
+    const backlog = sampleBacklog();
+    backlog.stories[0].criteria = ["voir ~\\projets\\autre"];
+    assert.throws(() => buildPublicCockpit(backlog, VISION, sampleSelection()), /chemin du PC/);
+  });
+
   it("refuse une décision ouverte, un id disparu et une US dont l'EPIC est privé", () => {
     const build = (change: Partial<PublicSelection>) => () =>
       buildPublicCockpit(sampleBacklog(), VISION, { ...sampleSelection(), ...change });
@@ -79,11 +85,15 @@ describe("findForbidden", () => {
     "moins de 5 $ par mois",
     "$0.09",
     "3 €",
+    "10 euros",
+    "5 dollars",
     "quelques centimes",
     "dans le budget",
     "sk-ant-abcdef123456",
     "la clé est dans .env",
     "ANTHROPIC_API_KEY",
+    "github_pat_abc",
+    "le mot de passe",
     "le format du harnais",
     "⚠️ à relire",
   ];
@@ -106,6 +116,7 @@ describe("readSection", () => {
   it("refuse une section absente ou une mise en forme non prévue", () => {
     assert.throws(() => readSection(VISION, "Absente"), /introuvable/);
     assert.throws(() => readSection("### T\n| a | b |", "T"), /non prévue/);
+    assert.throws(() => readSection("### T\n<!-- à revoir -->", "T"), /non prévue/);
   });
 });
 

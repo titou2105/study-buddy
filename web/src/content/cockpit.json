@@ -322,7 +322,7 @@
               "title": "Architecture terminal + web",
               "story": "En tant que développeur, je veux que le terminal et le web partagent le même moteur, afin de ne pas maintenir deux tuteurs.",
               "criteria": [
-                "Le découpage est proposé par l'agent `architecte` et validé par Thomas avant de coder.",
+                "Le découpage est proposé et validé avant de coder.",
                 "Le terminal (`npm start`) fonctionne toujours, en mock comme en réel.",
                 "Le jeu de test passe toujours."
               ],
@@ -622,7 +622,7 @@
     },
     {
       "id": "R4",
-      "risk": "Juge : Un modèle qui note un autre modèle peut se tromper.",
+      "risk": "Juge : un modèle qui note un autre modèle peut se tromper.",
       "mitigation": "Contrôles automatiques d'abord ; relecture manuelle d'un échantillon."
     },
     {

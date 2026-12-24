@@ -6,7 +6,7 @@ import { countDone, formatDate } from "@/lib/cockpit";
 const STATUS: Record<StoryStatus, { label: string; className: string }> = {
   done: { label: "Fait", className: "bg-success-soft text-success" },
   in_progress: { label: "En cours", className: "bg-warn-soft text-warn" },
-  todo: { label: "À faire", className: "bg-accent-soft text-primary" },
+  todo: { label: "À faire", className: "border border-border text-muted-foreground" },
 };
 
 /** Un jalon : son but, son avancement, et ses EPIC à déplier. */
@@ -35,7 +35,7 @@ export function Milestone({ milestone }: { milestone: PublicMilestone }) {
 function Epic({ epic }: { epic: PublicEpic }) {
   const { done, total } = countDone([epic]);
   return (
-    <details className="group rounded-2xl border border-border bg-card">
+    <details className="group rounded-2xl border border-border bg-card shadow-card">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span className="flex-1">
           <span className="block font-bold">{epic.title}</span>

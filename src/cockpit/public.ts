@@ -37,10 +37,10 @@ export interface Backlog {
 const FORBIDDEN: { label: string; pattern: RegExp }[] = [
   { label: "adresse e-mail", pattern: /[\w.+-]+@[\w-]+\.[a-z]{2,}/i },
   { label: "chemin du PC", pattern: /\b[a-z]:[\\/](?!\/)|~[\\/]projets|[\\/]Users[\\/]/i },
-  { label: "montant ou budget", pattern: /\d\s*[$€]|[$€]\s*\d|\bcentimes?\b|\bbudgets?\b|\bcrédits?\b|\bprépayé/i },
-  { label: "clé ou fichier de secrets", pattern: /\bsk-[\w-]{8,}|\bgh[pousr]_\w{8,}|\.env\b|API_KEY/i },
+  { label: "montant ou budget", pattern: /\d\s*[$€]|[$€]\s*\d|\bcentimes?\b|\bbudgets?\b|\bcrédits?\b|\bprépayé|\beuros?\b|\bdollars?\b|\b(USD|EUR|CAD)\b/i },
+  { label: "clé ou fichier de secrets", pattern: /\bsk-[\w-]{8,}|\bgh[pousr]_\w{8,}|\bgithub_pat_|\bmots? de passe\b|\.env\b|API_KEY/i },
   { label: "outillage personnel", pattern: /\bharnais\b|\bportefeuille\b/i },
-  { label: "note personnelle", pattern: /\bmobilité\b|⚠️/i },
+  { label: "note personnelle", pattern: /\bmobilité\b|\bcanada\b|⚠️/i },
 ];
 
 /** Les motifs interdits trouvés dans un texte : le nom du motif et l'extrait en cause. */
@@ -49,6 +49,12 @@ export function findForbidden(text: string): string[] {
     const match = pattern.exec(text);
     return match ? [`${label} : « ${match[0]} »`] : [];
   });
+}
+
+/** Tous les textes d'un objet, bruts : dans du JSON, un « \ » est doublé et un chemin échapperait au contrôle. */
+function collectTexts(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  return value && typeof value === "object" ? Object.values(value).flatMap(collectTexts) : [];
 }
 
 /** Garde les éléments sélectionnés, dans l'ordre du backlog. Un id sélectionné mais disparu est une erreur. */
@@ -119,7 +125,7 @@ export function buildPublicCockpit(backlog: Backlog, vision: string, selection: 
     risks,
   };
 
-  const problems = findForbidden(JSON.stringify(cockpit));
+  const problems = findForbidden(collectTexts(cockpit).join("\n"));
   if (problems.length) throw new Error(`Contenu à ne pas publier :\n- ${problems.join("\n- ")}`);
   return cockpit;
 }
@@ -159,7 +165,7 @@ function toBlocks(lines: string[], title: string): TextBlock[] {
       paragraphOpen = false;
       continue;
     }
-    if (/^[|>#]|^```|\]\(/.test(line)) throw new Error(`Section « ${title} » : mise en forme non prévue (${line.slice(0, 40)})`);
+    if (/^[|>#]|^```|\]\(|<!--/.test(line)) throw new Error(`Section « ${title} » : mise en forme non prévue (${line.slice(0, 40)})`);
 
     const item = /^(-|\d+\.) (.+)$/.exec(line);
     const last = blocks.at(-1);

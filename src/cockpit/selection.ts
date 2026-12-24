@@ -3,7 +3,8 @@ import type { PublicSelection } from "./types.ts";
 /**
  * La liste de ce qui est publié sur la page /cockpit. Tout ce qui n'est pas ici reste hors du site :
  * une nouvelle US n'apparaît donc que si on l'ajoute.
- * `{}` = le texte du backlog, tel quel. Sinon, le texte indiqué remplace celui du backlog.
+ * `{}` = le texte du backlog, tel quel : le modifier là-bas le modifie aussi sur le site (relire le diff du fichier généré).
+ * Sinon, le texte indiqué remplace celui du backlog.
  */
 export const PUBLIC_SELECTION: PublicSelection = {
   visionSections: ["Le problème", "La promesse", "Les 4 piliers", "Le focus", "Ce qu'on ne fera pas"],
@@ -54,7 +55,13 @@ export const PUBLIC_SELECTION: PublicSelection = {
     "US-2.8": {},
     "US-2.9": {},
     "US-2.10": {},
-    "US-3.1": {},
+    "US-3.1": {
+      criteria: [
+        "Le découpage est proposé et validé avant de coder.",
+        "Le terminal (`npm start`) fonctionne toujours, en mock comme en réel.",
+        "Le jeu de test passe toujours.",
+      ],
+    },
     "US-3.2": {},
     "US-3.3": {},
     "US-3.4": {
@@ -84,5 +91,5 @@ export const PUBLIC_SELECTION: PublicSelection = {
     D9: {},
     D10: {},
   },
-  risks: { R3: {}, R4: {}, R6: {} },
+  risks: { R3: {}, R4: { risk: "Juge : un modèle qui note un autre modèle peut se tromper." }, R6: {} },
 };
