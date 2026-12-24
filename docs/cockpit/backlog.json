@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-24",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -438,18 +438,30 @@
       "epic": "E5",
       "title": "Générer un plan de parcours",
       "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
-      "criteria": [],
+      "criteria": [
+        "Quand je lance `/parcours git`, la première réponse ne contient que le plan : 5 leçons numérotées, chacune avec un titre et un objectif d'une ligne, puis l'invitation à commencer. Aucune leçon n'est entamée.",
+        "Le plan cite au moins une page officielle réellement lue pendant cette réponse (contrôle automatique, comme pour une réponse simple).",
+        "Les leçons données ensuite suivent le plan : même ordre, même sujet, y compris après une reprise.",
+        "Vérifié avec le vrai Claude : 3 lancements sur Git, 3 plans conformes aux deux premiers critères."
+      ],
       "size": "S",
-      "status": "todo"
+      "status": "todo",
+      "note": "Proposition, à valider par Thomas. Le prompt demande déjà un plan de 5 leçons : l'US sert à le garantir (source, format) et à le vérifier. Bloquée par D13."
     },
     {
       "id": "US-5.2",
       "epic": "E5",
       "title": "Suivre une leçon avec vérification",
       "story": "En tant que Thomas, je veux une explication courte puis une question de vérification, afin de m'assurer que j'ai compris avant de continuer.",
-      "criteria": [],
+      "criteria": [
+        "Une leçon contient, dans l'ordre : « Leçon N/5 — titre », une explication de 200 mots au plus, un exemple, une seule question de vérification et sa source. Elle s'arrête là : la leçon suivante ne vient jamais dans la même réponse.",
+        "Quand ma réponse est juste, le tuteur le dit en une phrase et passe à la leçon suivante.",
+        "Quand ma réponse est fausse ou « je ne sais pas », il dit ce qui ne va pas et donne la bonne réponse, puis applique la règle choisie en D14.",
+        "Quand je pose une question annexe, il y répond, puis repose la question de vérification : la leçon ne change pas."
+      ],
       "size": "M",
-      "status": "todo"
+      "status": "todo",
+      "note": "Proposition, à valider par Thomas. Bloquée par D14. À vérifier avec le vrai Claude, terminal et web. La ligne de verdict lisible par l'application reste dans US-6.6."
     },
     {
       "id": "US-5.3",
@@ -525,10 +537,15 @@
       "epic": "E6",
       "title": "Révision espacée",
       "story": "En tant que Thomas, je veux qu'on me repose les questions ratées quelques jours plus tard, afin de retenir dans la durée.",
-      "criteria": [],
+      "criteria": [
+        "Quand je rate une question de vérification, elle est enregistrée avec son sujet, sa leçon, sa source et la date.",
+        "Étant donné une question ratée arrivée à échéance (délai choisi en D15), quand je lance `/reviser`, elle m'est reposée, une question à la fois, et ma réponse est corrigée.",
+        "Une question réussie n'est plus reposée ; une question encore ratée est reprogrammée.",
+        "Quand rien n'est à réviser, `/reviser` le dit, donne la date de la prochaine révision et n'appelle pas Claude."
+      ],
       "size": "M",
       "status": "todo",
-      "note": "Could : plus tard, si le temps le permet. Prévue au jalon M4 (pas M3 comme le reste de l'EPIC)."
+      "note": "Could : plus tard, si le temps le permet. Prévue au jalon M4 (pas M3 comme le reste de l'EPIC). Proposition, à valider par Thomas. Dépend de US-6.6 (sans verdict, pas de question ratée à enregistrer). Bloquée par D15. Terminal seulement ; le web attend US-6.5."
     },
     {
       "id": "US-6.5",
@@ -686,6 +703,44 @@
       "date": "2026-12-14",
       "related": [
         "US-4.1"
+      ]
+    },
+    {
+      "id": "D13",
+      "question": "Que veut dire « un plan construit à partir des sources » ?",
+      "status": "open",
+      "options": [
+        "Le plan s'appuie sur la ou les pages d'entrée du sujet, chaque leçon lit sa propre page au moment venu (recommandé : rapide, peu coûteux)",
+        "Chaque leçon du plan cite déjà sa page : plus solide, mais environ 5 lectures avant le premier mot, donc plus lent et plus cher"
+      ],
+      "related": [
+        "US-5.1"
+      ]
+    },
+    {
+      "id": "D14",
+      "question": "Après une mauvaise réponse, peut-on passer à la leçon suivante ?",
+      "status": "open",
+      "options": [
+        "Oui : le tuteur corrige, puis je tape « suivant » (recommandé : jamais bloqué, la question ratée revient en révision)",
+        "Non : une question voisine est posée, et il faut y répondre juste pour avancer"
+      ],
+      "related": [
+        "US-5.2",
+        "US-5.3",
+        "US-6.4"
+      ]
+    },
+    {
+      "id": "D15",
+      "question": "Quand une question ratée doit-elle revenir ?",
+      "status": "open",
+      "options": [
+        "Une fois, 3 jours après, puis elle sort si elle est réussie (recommandé pour commencer : simple à comprendre et à tester)",
+        "Plusieurs fois, à intervalles croissants (1, 3 puis 7 jours) : meilleure mémorisation, mais plus de règles et de questions en attente"
+      ],
+      "related": [
+        "US-6.4"
       ]
     }
   ],
