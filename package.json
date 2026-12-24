@@ -11,6 +11,7 @@
     "start": "tsx src/index.ts",
     "web": "npm run dev --workspace web",
     "eval": "tsx src/eval/run.ts",
+    "cockpit:public": "tsx scripts/public-cockpit.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "test": "tsx --test \"src/**/*.test.ts\"",

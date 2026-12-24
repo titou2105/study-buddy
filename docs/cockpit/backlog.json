@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-24",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -430,7 +430,7 @@
         "Le cockpit est accessible en ligne et relié depuis le README."
       ],
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "note": "Should : coupable en cas de retard (règle de coupe du cycle)."
     },
     {
