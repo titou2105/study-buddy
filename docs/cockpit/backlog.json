@@ -440,13 +440,11 @@
       "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
       "criteria": [
         "Quand je lance `/parcours git`, la première réponse ne contient que le plan : 5 leçons numérotées, chacune avec un titre et un objectif d'une ligne, puis l'invitation à commencer. Aucune leçon n'est entamée.",
-        "Le plan cite au moins une page officielle réellement lue pendant cette réponse (contrôle automatique, comme pour une réponse simple).",
-        "Les leçons données ensuite suivent le plan : même ordre, même sujet, y compris après une reprise.",
-        "Vérifié avec le vrai Claude : 3 lancements sur Git, 3 plans conformes aux deux premiers critères."
+        "Un plan qui ne cite aucune page lue pendant cette réponse est refusé par le code : l'application affiche « Je ne sais pas », n'enregistre aucun parcours et n'efface pas l'ancien."
       ],
       "size": "S",
       "status": "todo",
-      "note": "Proposition, à valider par Thomas. Le prompt demande déjà un plan de 5 leçons : l'US sert à le garantir (source, format) et à le vérifier. Bloquée par D13."
+      "note": "Proposition, à valider par Thomas. Bloquée par D13. Le prompt demande déjà un plan de 5 leçons, mais le garde-fou laisse passer un plan sans source en mode parcours : c'est ce que l'US corrige. Vérifier avec le vrai Claude : 3 `/recommencer git`, en relançant l'application à chaque fois."
     },
     {
       "id": "US-5.2",
@@ -454,14 +452,14 @@
       "title": "Suivre une leçon avec vérification",
       "story": "En tant que Thomas, je veux une explication courte puis une question de vérification, afin de m'assurer que j'ai compris avant de continuer.",
       "criteria": [
-        "Une leçon contient, dans l'ordre : « Leçon N/5 — titre », une explication de 200 mots au plus, un exemple, une seule question de vérification et sa source. Elle s'arrête là : la leçon suivante ne vient jamais dans la même réponse.",
-        "Quand ma réponse est juste, le tuteur le dit en une phrase et passe à la leçon suivante.",
-        "Quand ma réponse est fausse ou « je ne sais pas », il dit ce qui ne va pas et donne la bonne réponse, puis applique la règle choisie en D14.",
-        "Quand je pose une question annexe, il y répond, puis repose la question de vérification : la leçon ne change pas."
+        "Un message contient au plus une leçon : « Leçon N/5 » avec le titre annoncé dans le plan, une explication, un exemple, une seule question et une source lue. Une leçon sans source lue est bloquée par le code.",
+        "Après ma réponse à la question, le tuteur commence par une ligne fixe, « Ta réponse : juste » ou « Ta réponse : à revoir ». Si elle est à revoir, il donne la bonne réponse, puis applique la règle D14. Une question annexe reçoit une réponse, sans verdict, et la question reste posée.",
+        "Quand je tape « suivant » sans répondre, la leçon suivante arrive et la question compte comme non répondue. À la leçon 5, le parcours n'est terminé qu'une fois la question répondue ou passée.",
+        "En mock, une leçon pose une question fictive : la réponse prévue donne « juste », toute autre « à revoir ». Couvert par des tests."
       ],
       "size": "M",
       "status": "todo",
-      "note": "Proposition, à valider par Thomas. Bloquée par D14. À vérifier avec le vrai Claude, terminal et web. La ligne de verdict lisible par l'application reste dans US-6.6."
+      "note": "Proposition, à valider par Thomas. Bloquée par D14, D17 et D18 (trop grosse pour un M si on garde tout). À faire après US-5.1. Vérifier avec le vrai Claude, terminal et web, sur 5 leçons ; viser environ 200 mots par explication."
     },
     {
       "id": "US-5.3",
@@ -538,14 +536,14 @@
       "title": "Révision espacée",
       "story": "En tant que Thomas, je veux qu'on me repose les questions ratées quelques jours plus tard, afin de retenir dans la durée.",
       "criteria": [
-        "Quand je rate une question de vérification, elle est enregistrée avec son sujet, sa leçon, sa source et la date.",
-        "Étant donné une question ratée arrivée à échéance (délai choisi en D15), quand je lance `/reviser`, elle m'est reposée, une question à la fois, et ma réponse est corrigée.",
-        "Une question réussie n'est plus reposée ; une question encore ratée est reprogrammée.",
-        "Quand rien n'est à réviser, `/reviser` le dit, donne la date de la prochaine révision et n'appelle pas Claude."
+        "Quand une réponse est « à revoir », la question, le sujet, la leçon, la source et la date sont enregistrés. `/recommencer` ne les efface pas.",
+        "Étant donné une question arrivée à échéance, quand je lance `/reviser`, elle est reposée seule, puis ma réponse reçoit un verdict et la source.",
+        "Après une révision, la question sort de la liste ou reçoit une nouvelle échéance, selon la règle D15.",
+        "Quand rien n'est à réviser, `/reviser` donne la date de la prochaine révision, sans appel au modèle."
       ],
       "size": "M",
       "status": "todo",
-      "note": "Could : plus tard, si le temps le permet. Prévue au jalon M4 (pas M3 comme le reste de l'EPIC). Proposition, à valider par Thomas. Dépend de US-6.6 (sans verdict, pas de question ratée à enregistrer). Bloquée par D15. Terminal seulement ; le web attend US-6.5."
+      "note": "Could : plus tard, si le temps le permet. Prévue au jalon M4 (pas M3 comme le reste de l'EPIC). Proposition, à valider par Thomas. Dépend de US-5.2 et US-6.6 (sans verdict lu par l'application, rien à enregistrer). Bloquée par D15, D16 et D18. Terminal seulement ; le web attend US-6.5. Doit marcher en mock, avec une date simulée dans les tests, et relire les anciennes sauvegardes."
     },
     {
       "id": "US-6.5",
@@ -707,11 +705,12 @@
     },
     {
       "id": "D13",
-      "question": "Que veut dire « un plan construit à partir des sources » ?",
+      "question": "Sur quelles sources le plan d'un parcours s'appuie-t-il ?",
       "status": "open",
       "options": [
-        "Le plan s'appuie sur la ou les pages d'entrée du sujet, chaque leçon lit sa propre page au moment venu (recommandé : rapide, peu coûteux)",
-        "Chaque leçon du plan cite déjà sa page : plus solide, mais environ 5 lectures avant le premier mot, donc plus lent et plus cher"
+        "Le sommaire de la page d'entrée : chaque leçon nomme le chapitre dont elle vient, et la page est lue au moment de la leçon (recommandé pour Git, dont la page d'entrée est le livre ; à vérifier pour AWS, maths et histoire)",
+        "La page d'entrée, simplement citée sous le plan : le plus simple, mais le plan peut être surtout inventé",
+        "Une page lue par leçon dès le plan : le plus solide, mais environ 5 lectures avant le premier mot"
       ],
       "related": [
         "US-5.1"
@@ -719,27 +718,66 @@
     },
     {
       "id": "D14",
-      "question": "Après une mauvaise réponse, peut-on passer à la leçon suivante ?",
+      "question": "Après une mauvaise réponse, que se passe-t-il ?",
       "status": "open",
       "options": [
-        "Oui : le tuteur corrige, puis je tape « suivant » (recommandé : jamais bloqué, la question ratée revient en révision)",
-        "Non : une question voisine est posée, et il faut y répondre juste pour avancer"
+        "Le tuteur corrige, puis j'avance avec « suivant » (recommandé : le plus petit, compatible avec le bouton « Suivant » du web)",
+        "Il corrige et me laisse un second essai sur la même question, puis j'avance dans tous les cas",
+        "Je dois répondre juste pour avancer (« Suivant » désactivé sur le web)"
       ],
       "related": [
         "US-5.2",
-        "US-5.3",
-        "US-6.4"
+        "US-5.3"
       ]
     },
     {
       "id": "D15",
-      "question": "Quand une question ratée doit-elle revenir ?",
+      "question": "À quel rythme une question ratée revient-elle ?",
       "status": "open",
       "options": [
-        "Une fois, 3 jours après, puis elle sort si elle est réussie (recommandé pour commencer : simple à comprendre et à tester)",
-        "Plusieurs fois, à intervalles croissants (1, 3 puis 7 jours) : meilleure mémorisation, mais plus de règles et de questions en attente"
+        "3 jours après l'erreur ; réussie, elle sort ; ratée, elle revient 3 jours plus tard (recommandé pour commencer)",
+        "1, 3 puis 7 jours ; elle sort après 3 réussites ; un échec la ramène à 1 jour"
       ],
       "related": [
+        "US-6.4"
+      ]
+    },
+    {
+      "id": "D16",
+      "question": "Comment je sais qu'une révision m'attend ?",
+      "status": "open",
+      "options": [
+        "Une ligne au lancement, comme pour les parcours en cours (recommandé : sinon on oublie de réviser)",
+        "Seulement en tapant `/reviser`"
+      ],
+      "related": [
+        "US-6.4"
+      ]
+    },
+    {
+      "id": "D17",
+      "question": "Le verdict naît-il dans US-5.2, et US-6.6 devient-elle prioritaire ? (l'objectif de 70 % de bonnes réponses n'est pas mesurable sans elle)",
+      "status": "open",
+      "options": [
+        "Oui : US-5.2 écrit la ligne de verdict, US-6.6 passe en Must et se limite à la lire et à afficher le taux (recommandé : le prompt ne change qu'une fois)",
+        "Non : le verdict reste entièrement dans US-6.6 (D10), et on retire l'objectif de 70 % du cycle 2"
+      ],
+      "related": [
+        "US-5.2",
+        "US-6.6",
+        "D10"
+      ]
+    },
+    {
+      "id": "D18",
+      "question": "Faut-il couper US-5.2 et US-6.4 en deux ?",
+      "status": "open",
+      "options": [
+        "Oui : 5.2 en « recevoir une leçon sourcée » (S) et « être corrigé et avancer » (M) ; 6.4 en « garder mes questions ratées » (S) et « réviser » (M) (recommandé : chaque moitié tient en 1 ou 2 sessions)",
+        "Non : on garde deux US et on retire des critères pour rester en M"
+      ],
+      "related": [
+        "US-5.2",
         "US-6.4"
       ]
     }
