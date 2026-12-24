@@ -387,7 +387,8 @@
         "Le coût d'une semaine de démo est vérifié dans la console et reste dans le budget."
       ],
       "size": "S",
-      "status": "in_progress"
+      "status": "in_progress",
+      "note": "2026-12-24 : code prêt, démo toujours par défaut. Quota de 20 questions par jour (minuit à Paris) contrôlé avant tout appel à Claude, repli sur la démo avec un message, réponses et fil de parcours plafonnés. Testé avec un faux modèle, aucun appel payant. Reste : trancher D12, brancher le compteur choisi, régler Vercel (activation par Thomas), puis vérifier dans la console le coût d'une semaine de démo."
     },
     {
       "id": "US-3.5",
@@ -687,6 +688,19 @@
       "related": [
         "US-4.1"
       ]
+    },
+    {
+      "id": "D12",
+      "question": "Quel service gratuit tient le compteur du quota en ligne ? (la mémoire du serveur ne suffit pas sur Vercel)",
+      "status": "open",
+      "options": [
+        "Upstash Redis (recommandé) : 500 000 commandes par mois, sans carte selon sa doc, compteur atomique natif, s'installe depuis Vercel ; base inactive supprimée après quelques semaines, à recréer.",
+        "Supabase : déjà prévu pour US-6.5, mais une table et une fonction SQL à écrire, et le projet gratuit se met en pause après 7 jours de faible activité (reprise à la main)."
+      ],
+      "related": [
+        "US-3.4",
+        "US-6.5"
+      ]
     }
   ],
   "risks": [
@@ -700,7 +714,7 @@
       "id": "R2",
       "risk": "Démo réelle : Une URL publique peut être abusée et coûter cher.",
       "impact": "high",
-      "mitigation": "Quota quotidien, limite de dépense dans la console, Haiku. Démo Vercel sans aucune variable d'environnement tant que le quota (US-3.4) n'existe pas."
+      "mitigation": "Quota quotidien, limite de dépense dans la console, Haiku. Quota codé (US-3.4), mais démo Vercel sans aucune variable d'environnement tant que le compteur partagé (D12) n'est pas branché."
     },
     {
       "id": "R3",
