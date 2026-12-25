@@ -43,7 +43,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 ## Où on en est
 2026-12-25 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
 **US-3.4 en cours** : quota (20 questions par jour, repli sur la démo) et compteur Upstash (D12) codés, mais le vrai tuteur n'est pas activé en ligne.
-Prochaine étape : fusionner la PR 12, puis Thomas crée la base Upstash et règle les variables sur Vercel ; ensuite, une semaine de coût à vérifier.
+Prochaine étape : Thomas crée la base Upstash et règle les variables sur Vercel ; ensuite, une semaine de coût à vérifier.
 Blocages : réglages Vercel (Thomas). L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.
 
 ## Décisions
