@@ -2,7 +2,8 @@ import { resolveModel, type AnswerLimits } from "../tutor/claude.ts";
 import type { Tutor, Turn } from "../tutor/types.ts";
 import { createEngine, type EngineConfig, type EngineOptions } from "./index.ts";
 import { runPathStep, type PathStep } from "./path.ts";
-import { DAILY_QUESTION_LIMIT, reserveQuestion, type QuotaCounter } from "./quota.ts";
+import { DAILY_QUESTION_LIMIT, MemoryQuotaCounter, reserveQuestion, type QuotaCounter } from "./quota.ts";
+import { readUpstashSettings, UpstashQuotaCounter } from "./upstash-quota.ts";
 
 /**
  * Le tuteur de la page web (US-3.4) : la démo par défaut, le vrai tuteur seulement si tout est réglé
@@ -38,12 +39,30 @@ export function readOnlineConfig(env: Record<string, string | undefined>): Onlin
   // Sans vraies pages, le vrai tuteur citerait des textes fictifs comme s'ils étaient officiels.
   if (env.SOURCE_PROVIDER !== "real") missing.push("SOURCE_PROVIDER=real");
   if (!env.ANTHROPIC_API_KEY?.trim()) missing.push("ANTHROPIC_API_KEY");
-  // Sur Vercel, chaque copie du serveur a sa propre mémoire : le compteur y repartirait sans cesse de zéro.
-  if (env.QUOTA_COUNTER !== "memory" || env.VERCEL) missing.push("QUOTA_COUNTER (compteur partagé, décision D12)");
+  const counterProblem = missingForCounter(env);
+  if (counterProblem) missing.push(counterProblem);
 
   return missing.length > 0
     ? { engine: demo, missing }
     : { engine: { llm: "claude", sources: "real", model }, missing };
+}
+
+/** Ce qui manque pour tenir le quota, ou `undefined` si le compteur est prêt. */
+function missingForCounter(env: Record<string, string | undefined>): string | undefined {
+  if (env.QUOTA_COUNTER === "upstash") {
+    return readUpstashSettings(env)
+      ? undefined
+      : "KV_REST_API_URL et KV_REST_API_TOKEN (ou UPSTASH_REDIS_REST_URL et UPSTASH_REDIS_REST_TOKEN)";
+  }
+  // Sur Vercel, chaque copie du serveur a sa propre mémoire : le compteur y repartirait sans cesse de zéro.
+  if (env.QUOTA_COUNTER === "memory" && !env.VERCEL) return undefined;
+  return "QUOTA_COUNTER=upstash";
+}
+
+/** Le compteur demandé par les réglages. Sans Upstash, celui en mémoire : la démo ne s'en sert jamais. */
+export function createQuotaCounter(env: Record<string, string | undefined>): QuotaCounter {
+  const upstash = env.QUOTA_COUNTER === "upstash" ? readUpstashSettings(env) : undefined;
+  return upstash ? new UpstashQuotaCounter(upstash) : new MemoryQuotaCounter();
 }
 
 export interface OnlineDeps {

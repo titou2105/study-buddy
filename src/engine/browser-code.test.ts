@@ -60,6 +60,6 @@ describe("code envoyé au navigateur", () => {
   });
 
   it("ne lit aucune variable d'environnement et ne nomme pas la clé", () => {
-    for (const file of files) assert.doesNotMatch(readFileSync(file, "utf8"), /process\.env|ANTHROPIC/, file);
+    for (const file of files) assert.doesNotMatch(readFileSync(file, "utf8"), /process\.env|ANTHROPIC|UPSTASH|KV_REST/, file);
   });
 });

@@ -6,6 +6,7 @@ import type { Turn } from "../tutor/types.ts";
 import type { EngineConfig } from "./index.ts";
 import {
   askOnline,
+  createQuotaCounter,
   historyForClaude,
   ONLINE_LIMITS,
   readOnlineConfig,
@@ -13,6 +14,7 @@ import {
   type OnlineDeps,
 } from "./online.ts";
 import { DAILY_QUESTION_LIMIT, MemoryQuotaCounter, type QuotaCounter } from "./quota.ts";
+import { UpstashQuotaCounter } from "./upstash-quota.ts";
 
 const REAL: EngineConfig = { llm: "claude", sources: "real", model: "claude-haiku-5-5" };
 const QUESTION = "Comment faire un rebase avec git ?";
@@ -217,5 +219,24 @@ describe("readOnlineConfig (démo par défaut, vrai tuteur sur réglage explicit
 
   it("refuse le compteur en mémoire sur Vercel", () => {
     assert.equal(readOnlineConfig({ ...complete, VERCEL: "1" }).engine.llm, "mock");
+  });
+
+  it("sur Vercel, accepte Upstash seulement avec son adresse et son jeton", () => {
+    const vercel = { ...complete, VERCEL: "1", QUOTA_COUNTER: "upstash" };
+    const keys = { KV_REST_API_URL: "https://exemple.upstash.io", KV_REST_API_TOKEN: "jeton-de-test" };
+    assert.deepEqual(readOnlineConfig({ ...vercel, ...keys }), { engine: REAL, missing: [] });
+    const incomplete = readOnlineConfig({ ...vercel, ...keys, KV_REST_API_URL: "" });
+    assert.equal(incomplete.engine.llm, "mock");
+    assert.match(incomplete.missing.join(), /^KV_REST_API_URL/);
+    assert.doesNotMatch(incomplete.missing.join(), /jeton-de-test/);
+    // Poser la base sans choisir le compteur ne suffit pas.
+    assert.equal(readOnlineConfig({ ...vercel, ...keys, QUOTA_COUNTER: "" }).engine.llm, "mock");
+  });
+
+  it("crée le compteur choisi", () => {
+    const keys = { KV_REST_API_URL: "https://exemple.upstash.io", KV_REST_API_TOKEN: "jeton-de-test" };
+    assert.ok(createQuotaCounter({ ...keys, QUOTA_COUNTER: "upstash" }) instanceof UpstashQuotaCounter);
+    assert.ok(createQuotaCounter({ QUOTA_COUNTER: "memory" }) instanceof MemoryQuotaCounter);
+    assert.ok(createQuotaCounter({}) instanceof MemoryQuotaCounter);
   });
 });

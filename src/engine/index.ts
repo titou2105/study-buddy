@@ -35,6 +35,7 @@ export {
 } from "./progress.ts";
 export {
   askOnline,
+  createQuotaCounter,
   readOnlineConfig,
   runPathStepOnline,
   type OnlineAnswer,

@@ -6,21 +6,21 @@ import "server-only";
 import type { AskResponse } from "@/lib/ask-types";
 import {
   askOnline,
-  MemoryQuotaCounter,
+  createQuotaCounter,
   readOnlineConfig,
   runPathStepOnline,
   structureAnswer,
   type OnlineAnswer,
   type OnlineDeps,
   type PathStep,
+  type QuotaCounter,
 } from "@/lib/engine";
 
 /** Un seul compteur pour tout le programme : Next.js peut charger ce fichier une fois par route. */
-const shared = globalThis as typeof globalThis & { studyBuddyQuota?: MemoryQuotaCounter };
+const shared = globalThis as typeof globalThis & { studyBuddyQuota?: QuotaCounter };
 
 const deps: OnlineDeps = {
-  // Seule version à ce jour. Le compteur partagé d'un service externe se branchera ici (décision D12).
-  counter: (shared.studyBuddyQuota ??= new MemoryQuotaCounter()),
+  counter: (shared.studyBuddyQuota ??= createQuotaCounter(process.env)),
   onCounterError: (error) => console.error("[quota] compteur en panne, repli sur la démo", error),
 };
 

@@ -9,9 +9,9 @@ import "server-only";
 export {
   askOnline,
   createEngine,
+  createQuotaCounter,
   DAILY_QUESTION_LIMIT,
   friendlyError,
-  MemoryQuotaCounter,
   parsePathStep,
   readOnlineConfig,
   runPathStepOnline,
@@ -20,4 +20,5 @@ export {
   type OnlineAnswer,
   type OnlineDeps,
   type PathStep,
+  type QuotaCounter,
 } from "../../../src/engine/index.ts";

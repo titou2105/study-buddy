@@ -19,7 +19,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`
 - `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/details`, `/quitter`)
 - `web/` : app Next.js (workspace npm) qui importe `src/engine` ; thème généré `web/src/app/theme.css` (accent dans `docs/design.md`) ; imports de `src/` en `.ts`
-- `src/engine/online.ts` et `quota.ts` : tuteur du web (démo par défaut, quota avant tout appel à Claude) ; les routes passent par `web/src/lib/online.ts`, jamais par `createEngine`
+- `src/engine/online.ts`, `quota.ts` et `upstash-quota.ts` : tuteur du web (démo par défaut, quota avant tout appel à Claude, compteur partagé Upstash) ; les routes passent par `web/src/lib/online.ts`, jamais par `createEngine`
 - `src/cockpit/` : filtre du cockpit public (liste autorisée + garde-fou), écrit `web/src/content/cockpit.json`
 - `src/config/subjects.ts` : sujets + liste blanche des domaines officiels
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
@@ -32,7 +32,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Variables d'environnement
 Voir `.env.example`. Ne jamais commiter `.env`.
-- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `PROGRESS_FILE` (optionnel) ; web seulement : `ONLINE_TUTOR=on` et `QUOTA_COUNTER` (sans eux, le web reste en démo)
+- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `PROGRESS_FILE` (optionnel) ; web seulement : `ONLINE_TUTOR=on`, `QUOTA_COUNTER=upstash|memory`, `KV_REST_API_URL` et `KV_REST_API_TOKEN` (sans eux, le web reste en démo)
 
 ## Conventions du projet
 - Quand une US avance, mettre à jour son `status` (`todo`/`in_progress`/`done` + `doneAt`) dans `docs/cockpit/backlog.json`, ainsi que `project.updatedAt`, puis régénérer le cockpit.
@@ -42,9 +42,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-25 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
-**US-3.4 en cours** : le code du quota est prêt (20 questions par jour, repli sur la démo), mais le vrai tuteur n'est pas activé en ligne.
-Prochaine étape : Thomas tranche D12 (compteur partagé : Upstash ou Supabase), puis on branche ce compteur et Thomas règle Vercel.
-Blocages : D12. L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.
+**US-3.4 en cours** : quota (20 questions par jour, repli sur la démo) et compteur Upstash (D12) codés, mais le vrai tuteur n'est pas activé en ligne.
+Prochaine étape : fusionner la PR 12, puis Thomas crée la base Upstash et règle les variables sur Vercel ; ensuite, une semaine de coût à vérifier.
+Blocages : réglages Vercel (Thomas). L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
