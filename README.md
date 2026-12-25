@@ -8,6 +8,8 @@ Study Buddy answers questions (Git first, then AWS, maths, history) using only *
 
 ![Study Buddy web demo: a question about git merge vs rebase, answered with its official source](docs/images/demo.png)
 
+**Product cockpit:** https://study-buddy-ten-neon.vercel.app/cockpit (in French): vision, backlog, decisions and risks. The page is generated from the project backlog through an allowlist (`npm run cockpit:public`), so no new item is published by default.
+
 ## Features
 - **Sourced answers**: ask anything about a supported subject. The agent reads the relevant official page (git-scm.com, AWS docs, …), explains it and cites the URL.
 - **Domain allowlist**: the agent can only read pages from approved official sites (`src/config/subjects.ts`). An invented URL is never fetched.

@@ -58,6 +58,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Sur une page longue, le halo du thème se répétait à chaque hauteur d'écran (couture visible). */
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
