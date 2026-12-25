@@ -64,10 +64,12 @@ Other commands: `npm run eval` (reliability test set) · `npm run check` (types 
 
 Switch to real mode in `.env`:
 - `SOURCE_PROVIDER=real`: read the real official pages (free)
-- `LLM_PROVIDER=claude` + `ANTHROPIC_API_KEY`: use Claude (pay-as-you-go)
+- `LLM_PROVIDER=claude` + `ANTHROPIC_API_KEY`: use Claude in the terminal (pay-as-you-go; the web app needs more settings, see Deployment)
 
 ## Deployment
 The web app (`web/`) is deployed on Vercel (Hobby, free): every push to `main` redeploys the demo. No environment variable is set there, so it always runs in mock mode.
+
+The real tutor is opt-in on the web (`ONLINE_TUTOR=on`, see `.env.example`). It is capped at 20 questions a day for all visitors, checked on the server before any model call. Past the cap, or if the counter is down, visitors get the demo with a clear notice. The daily count is shared by all server instances through [Upstash Redis](https://upstash.com) (free tier, plain REST calls, no extra dependency). It is not live yet: the database and the environment variables still have to be set on Vercel.
 
 ## Roadmap
 Fewer broken deep links and a better-calibrated judge · real tutor online with a daily quota · learning paths that adapt when you get an answer wrong · more subjects

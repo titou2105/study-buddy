@@ -19,6 +19,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`
 - `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/details`, `/quitter`)
 - `web/` : app Next.js (workspace npm) qui importe `src/engine` ; thème généré `web/src/app/theme.css` (accent dans `docs/design.md`) ; imports de `src/` en `.ts`
+- `src/engine/online.ts`, `quota.ts` et `upstash-quota.ts` : tuteur du web (démo par défaut, quota avant tout appel à Claude, compteur partagé Upstash) ; les routes passent par `web/src/lib/online.ts`, jamais par `createEngine`
 - `src/cockpit/` : filtre du cockpit public (liste autorisée + garde-fou), écrit `web/src/content/cockpit.json`
 - `src/config/subjects.ts` : sujets + liste blanche des domaines officiels
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
@@ -31,7 +32,7 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 
 ## Variables d'environnement
 Voir `.env.example`. Ne jamais commiter `.env`.
-- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `PROGRESS_FILE` (optionnel)
+- `LLM_PROVIDER=mock|claude`, `SOURCE_PROVIDER=mock|real`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `PROGRESS_FILE` (optionnel) ; web seulement : `ONLINE_TUTOR=on`, `QUOTA_COUNTER=upstash|memory`, `KV_REST_API_URL` et `KV_REST_API_TOKEN` (sans eux, le web reste en démo)
 
 ## Conventions du projet
 - Quand une US avance, mettre à jour son `status` (`todo`/`in_progress`/`done` + `doneAt`) dans `docs/cockpit/backlog.json`, ainsi que `project.updatedAt`, puis régénérer le cockpit.
@@ -40,11 +41,10 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-25 — **M1 « Fiable et mesuré » clos** (prévu le 20/12) : Haiku réel, 20 questions, juge, rapport publié (20/20, 12 fidèle, 6 partielle, ≈ 0,09 $). Jalon en cours : M2 (6/7, prévu le 24/12).
-On reste sur Haiku : US-2.6 (comparer les modèles) abandonnée, décision notée dans D5.
-US-4.2 (cockpit public) faite : page `/cockpit` en ligne, filtrée par liste autorisée.
-Prochaine étape : US-3.4 (M2), puis US-6.6 (E6, D10).
-Blocages : aucun. Dépôt public `titou2105/study-buddy` (D11), clé API en place (5 $ prépayés). Jalon M4 vide.
+2026-12-25 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
+**US-3.4 en cours** : quota (20 questions par jour, repli sur la démo) et compteur Upstash (D12) codés, mais le vrai tuteur n'est pas activé en ligne.
+Prochaine étape : Thomas crée la base Upstash et règle les variables sur Vercel ; ensuite, une semaine de coût à vérifier.
+Blocages : réglages Vercel (Thomas). L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.

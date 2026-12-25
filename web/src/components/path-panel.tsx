@@ -2,6 +2,7 @@
 
 import { LoaderCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Notice } from "@/components/notice";
 import { Sources } from "@/components/sources";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -173,6 +174,7 @@ function TurnView({ turn }: { turn: PathTurn }) {
   }
   return (
     <article className="glass rounded-2xl p-4">
+      <Notice text={turn.notice} />
       <p className="whitespace-pre-wrap break-words">{turn.text}</p>
       <Sources urls={turn.sources ?? []} />
     </article>
@@ -196,8 +198,8 @@ function ErrorAlert({ message }: { message: string }) {
   );
 }
 
-function tutorTurn(answer: { text: string; sources: string[] }): PathTurn {
-  return { role: "tutor", text: answer.text, sources: answer.sources };
+function tutorTurn(answer: { text: string; sources: string[]; notice?: string }): PathTurn {
+  return { role: "tutor", text: answer.text, sources: answer.sources, notice: answer.notice };
 }
 
 /** Envoie une étape à la route serveur ; une panne réseau devient un message lisible. */

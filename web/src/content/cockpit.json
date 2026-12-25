@@ -363,7 +363,7 @@
                 "Un quota quotidien de questions ; au-delà, un message clair et un repli sur le mode démo."
               ],
               "size": "S",
-              "status": "todo"
+              "status": "in_progress"
             },
             {
               "id": "US-3.5",
