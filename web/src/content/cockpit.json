@@ -429,7 +429,10 @@
               "id": "US-5.1",
               "title": "Générer un plan de parcours",
               "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
-              "criteria": [],
+              "criteria": [
+                "Quand je lance `/parcours git`, la première réponse ne contient que le plan : 5 leçons numérotées, chacune avec un titre et un objectif d'une ligne, puis l'invitation à commencer. Aucune leçon n'est entamée.",
+                "Un plan qui ne cite aucune page lue pendant cette réponse est refusé par le code : l'application affiche « Je ne sais pas », n'enregistre aucun parcours et n'efface pas l'ancien."
+              ],
               "size": "S",
               "status": "todo"
             },
@@ -437,7 +440,12 @@
               "id": "US-5.2",
               "title": "Suivre une leçon avec vérification",
               "story": "En tant que Thomas, je veux une explication courte puis une question de vérification, afin de m'assurer que j'ai compris avant de continuer.",
-              "criteria": [],
+              "criteria": [
+                "Un message contient au plus une leçon : « Leçon N/5 » avec le titre annoncé dans le plan, une explication, un exemple, une seule question et une source lue. Une leçon sans source lue est bloquée par le code.",
+                "Après ma réponse à la question, le tuteur commence par une ligne fixe, « Ta réponse : juste » ou « Ta réponse : à revoir ». Si elle est à revoir, il donne la bonne réponse, puis applique la règle D14. Une question annexe reçoit une réponse, sans verdict, et la question reste posée.",
+                "Quand je tape « suivant » sans répondre, la leçon suivante arrive et la question compte comme non répondue. À la leçon 5, le parcours n'est terminé qu'une fois la question répondue ou passée.",
+                "En mock, une leçon pose une question fictive : la réponse prévue donne « juste », toute autre « à revoir ». Couvert par des tests."
+              ],
               "size": "M",
               "status": "todo"
             },
@@ -513,7 +521,12 @@
               "id": "US-6.4",
               "title": "Révision espacée",
               "story": "En tant que Thomas, je veux qu'on me repose les questions ratées quelques jours plus tard, afin de retenir dans la durée.",
-              "criteria": [],
+              "criteria": [
+                "Quand une réponse est « à revoir », la question, le sujet, la leçon, la source et la date sont enregistrés. `/recommencer` ne les efface pas.",
+                "Étant donné une question arrivée à échéance, quand je lance `/reviser`, elle est reposée seule, puis ma réponse reçoit un verdict et la source.",
+                "Après une révision, la question sort de la liste ou reçoit une nouvelle échéance, selon la règle D15.",
+                "Quand rien n'est à réviser, `/reviser` donne la date de la prochaine révision, sans appel au modèle."
+              ],
               "size": "M",
               "status": "todo"
             },
