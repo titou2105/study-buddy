@@ -13,12 +13,14 @@ Un tuteur IA pour Thomas et pour le portfolio : il répond aux questions (Git d'
 - Lancer : `npm start` (terminal) · `npm run web` (web, http://localhost:3000) · Jeu de test : `npm run eval` (mock par défaut, mêmes variables que l'app ; `-- --report` écrit `docs/reliability-report.md`)
 - Vérifier les types : `npm run typecheck` · Linter : `npm run lint` · Tests : `npm test` (testeur intégré de Node, fichiers `src/**/*.test.ts`)
 - Cockpit produit : régénérer avec `node ~/projets/harnais/global/skills/cockpit/build.mjs` (après chaque modification de `backlog.json` ou `product.md`), puis ouvrir `docs/cockpit/index.html` en double-clic (`start docs\cockpit\index.html`)
+- Cockpit public (page web `/cockpit`) : `npm run cockpit:public` après chaque modification de `backlog.json` ou `product.md`, sinon `npm test` échoue. Seul ce qui est listé dans `src/cockpit/selection.ts` est publié ; relire `git diff web/src/content/cockpit.json` avant de commiter
 
 ## Structure
 - `src/engine/index.ts` : **moteur partagé** terminal + futur web (`readEngineConfig`, `createEngine`) ; ni clavier, ni écran, ni `process.env`
 - `src/index.ts` : adaptateur terminal du moteur (questions, `/parcours`, `/sujets`, `/details`, `/quitter`)
 - `web/` : app Next.js (workspace npm) qui importe `src/engine` ; thème généré `web/src/app/theme.css` (accent dans `docs/design.md`) ; imports de `src/` en `.ts`
 - `src/engine/online.ts` et `quota.ts` : tuteur du web (démo par défaut, quota avant tout appel à Claude) ; les routes passent par `web/src/lib/online.ts`, jamais par `createEngine`
+- `src/cockpit/` : filtre du cockpit public (liste autorisée + garde-fou), écrit `web/src/content/cockpit.json`
 - `src/config/subjects.ts` : sujets + liste blanche des domaines officiels
 - `src/tutor/` : interface `Tutor` + implémentations `mock` et `claude` (boucle d'agent)
 - `src/sources/` : interface `SourceProvider` + `mock` et `real` (fetch limité à la liste blanche)
@@ -39,7 +41,7 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-24 — Jalon en cours : M2 « En ligne » (5/7, prévu le 24/12). M1 clos.
+2026-12-25 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
 **US-3.4 en cours** : le code du quota est prêt (20 questions par jour, repli sur la démo), mais le vrai tuteur n'est pas activé en ligne.
 Prochaine étape : Thomas tranche D12 (compteur partagé : Upstash ou Supabase), puis on branche ce compteur et Thomas règle Vercel.
 Blocages : D12. L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.

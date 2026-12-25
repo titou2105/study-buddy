@@ -23,6 +23,7 @@ En une phrase : en ouvrant la page, le visiteur pose sa question tout de suite, 
 | Écran | Action principale | Données affichées | États prévus |
 |---|---|---|---|
 | **Question** (page d'accueil, US-3.2) | Poser une question (champ + « Demander ») | Bandeau du mode (démo mock ou vrai tuteur) ; sujets disponibles ; la réponse ; ses sources en liens cliquables | vide (invite + exemples), chargement, erreur, réponse sans source (« je ne sais pas ») |
+| **Cockpit public** (`/cockpit`, US-4.2) | Lire, puis « Essayer le tuteur » | Vision, backlog par jalon (EPIC à déplier), décisions, risques ; contenu statique et filtré | aucun (page statique) |
 
 ## Choix spécifiques (écarts à la base)
 Pas d'écart pour l'instant.
