@@ -40,9 +40,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-18 — **M1 « Fiable et mesuré » clos** (prévu le 20/12) : Haiku réel, 20 questions, juge, rapport publié (20/20, 12 fidèle, 6 partielle, ≈ 0,09 $). Jalon en cours : M2 (5/7, prévu le 24/12).
+2026-12-25 — **M1 « Fiable et mesuré » clos** (prévu le 20/12) : Haiku réel, 20 questions, juge, rapport publié (20/20, 12 fidèle, 6 partielle, ≈ 0,09 $). Jalon en cours : M2 (6/7, prévu le 24/12).
 On reste sur Haiku : US-2.6 (comparer les modèles) abandonnée, décision notée dans D5.
-US-4.2 (cockpit public) prête sur sa branche, `in_progress` : la fusionner met la page en ligne, à Thomas de valider.
+US-4.2 (cockpit public) faite : page `/cockpit` en ligne, filtrée par liste autorisée.
 Prochaine étape : US-3.4 (M2), puis US-6.6 (E6, D10).
 Blocages : aucun. Dépôt public `titou2105/study-buddy` (D11), clé API en place (5 $ prépayés). Jalon M4 vide.
 

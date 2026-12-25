@@ -1,7 +1,7 @@
 {
   "name": "Study Buddy",
   "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "vision": [
     {
       "title": "Le problème",
@@ -408,7 +408,8 @@
                 "Le cockpit est accessible en ligne et relié depuis le README."
               ],
               "size": "S",
-              "status": "in_progress"
+              "status": "done",
+              "doneAt": "2026-12-25"
             }
           ]
         }
