@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-25",
+    "updatedAt": "2026-12-27",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -388,7 +388,7 @@
       ],
       "size": "S",
       "status": "in_progress",
-      "note": "2026-12-25 : code prêt, démo toujours par défaut. Quota de 20 questions par jour (minuit à Paris) contrôlé avant tout appel à Claude, compteur partagé Upstash branché (D12), repli sur la démo avec un message, réponses et fil de parcours plafonnés. Testé avec un faux modèle et un faux Upstash, aucun appel payant. Reste : créer la base et régler Vercel (Thomas), essayer en ligne, puis vérifier dans la console le coût d'une semaine de démo."
+      "note": "2026-12-25 : code prêt, démo toujours par défaut. Quota de 20 questions par jour (minuit à Paris) contrôlé avant tout appel à Claude, compteur partagé Upstash branché (D12), repli sur la démo avec un message, réponses et fil de parcours plafonnés. Testé avec un faux modèle et un faux Upstash, aucun appel payant. Reste : créer la base et régler Vercel (Thomas), essayer en ligne, puis vérifier dans la console le coût d'une semaine de démo. 2026-12-27 : plafond de 8 pages lues par réponse ajouté avant l'activation (sans lui, un visiteur malveillant pouvait vider le crédit en un jour). Coût estimé : environ 0,10 $ par jour en usage normal, 1 à 1,50 $ au pire. Contrôle du coût dans la console : un premier dès le lendemain, puis 7 jours après l'activation (le 2027-01-03 si elle a lieu le 2026-12-27), avec une clé dédiée study-buddy-web. Ne pas définir CLAUDE_MODEL sur Vercel (Sonnet ou Opus coûtent 20 à 40 fois plus)."
     },
     {
       "id": "US-3.5",

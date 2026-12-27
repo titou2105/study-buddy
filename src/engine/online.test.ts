@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { SUBJECTS } from "../config/subjects.ts";
 import { MockSourceProvider } from "../sources/mock.ts";
 import { ClaudeTutor, type AnswerLimits, type ClaudeTutorOptions } from "../tutor/claude.ts";
 import type { Turn } from "../tutor/types.ts";
@@ -110,7 +111,7 @@ describe("askOnline (quota contrôlé avant le modèle)", () => {
     assert.equal(modelCalls[0].max_tokens, ONLINE_LIMITS.maxTokens);
 
     let rounds = 0;
-    const limits: AnswerLimits = { maxTokens: 100, maxToolRounds: 2 };
+    const limits: AnswerLimits = { maxTokens: 100, maxToolRounds: 2, maxPages: 8 };
     const looping = {
       beta: {
         messages: {
@@ -125,6 +126,51 @@ describe("askOnline (quota contrôlé avant le modèle)", () => {
     } as unknown as ClaudeTutorOptions["client"];
     await new ClaudeTutor(new MockSourceProvider(), { client: looping, limits }).ask(QUESTION);
     assert.equal(rounds, 2);
+  });
+
+  it("plafonne les pages ouvertes par réponse, même demandées d'un seul coup, et repart à neuf ensuite", async () => {
+    const page = SUBJECTS[0].startUrl;
+    const asked = ONLINE_LIMITS.maxPages + 5;
+    const toolResults: { is_error?: boolean }[][] = [];
+    const greedy = {
+      beta: {
+        messages: {
+          create: async ({ messages }: { messages: { content: unknown }[] }) => {
+            const last = messages.at(-1)?.content;
+            const done = Array.isArray(last);
+            if (done) toolResults.push(last);
+            return {
+              model: REAL.model,
+              stop_reason: done ? "end_turn" : "tool_use",
+              usage: { input_tokens: 1, output_tokens: 1 },
+              content: done
+                ? [{ type: "text", text: REAL_ANSWER }]
+                : Array.from({ length: asked }, (_, i) => ({
+                    type: "tool_use",
+                    id: `p${i}`,
+                    name: "lire_doc_officielle",
+                    input: { url: page },
+                  })),
+            };
+          },
+        },
+      },
+    } as unknown as ClaudeTutorOptions["client"];
+    let opened = 0;
+    const tutor = new ClaudeTutor(new MockSourceProvider(), {
+      client: greedy,
+      limits: ONLINE_LIMITS,
+      onSourceRead: () => opened++,
+    });
+
+    assert.equal(await tutor.ask(QUESTION), REAL_ANSWER);
+    assert.equal(opened, ONLINE_LIMITS.maxPages);
+    // Chaque demande reçoit une réponse : les pages en trop reviennent en erreur, sans texte à facturer.
+    assert.equal(toolResults[0].length, asked);
+    assert.equal(toolResults[0].filter((r) => r.is_error).length, 5);
+
+    await tutor.ask(QUESTION);
+    assert.equal(opened, 2 * ONLINE_LIMITS.maxPages);
   });
 });
 

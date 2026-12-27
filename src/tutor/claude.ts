@@ -16,10 +16,12 @@ export interface AnswerLimits {
   maxTokens: number;
   /** Nombre max d'allers-retours outil <-> IA pour une seule réponse. */
   maxToolRounds: number;
+  /** Pages ouvertes au plus pour une seule réponse : chaque page est refacturée à tous les allers-retours suivants. */
+  maxPages: number;
 }
 
 /** Plafonds du terminal et du jeu de test ; le web en a de plus bas (US-3.4). */
-const DEFAULT_LIMITS: AnswerLimits = { maxTokens: 16000, maxToolRounds: 8 };
+const DEFAULT_LIMITS: AnswerLimits = { maxTokens: 16000, maxToolRounds: 8, maxPages: Infinity };
 
 /** Modèle par défaut : Haiku, quasi gratuit (décision du 2026-11-13, vision v2). */
 export const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -102,6 +104,11 @@ Mode parcours (quand on te le demande) :
 - Propose un plan de 5 leçons progressives, puis enseigne UNE leçon à la fois.
 - Chaque leçon commence par une ligne « Leçon N/5 — <titre> » (l'application s'en sert pour sauvegarder la progression).
 - Chaque leçon : explication courte, exemple concret, une question de vérification, puis la ligne « Source : ». Attends la réponse avant de passer à la suite.`;
+}
+
+/** Pages que le tuteur peut encore ouvrir pour la réponse en cours. */
+interface PageBudget {
+  left: number;
 }
 
 export interface ClaudeTutorOptions {
@@ -193,6 +200,7 @@ export class ClaudeTutor implements Tutor {
   /** Boucle d'agent : on appelle Claude, on exécute ses outils, jusqu'à la réponse finale. */
   private async runAgentLoop(userText: string, usage: TokenUsage & { model: string }): Promise<string> {
     this.messages.push({ role: "user", content: userText });
+    const budget: PageBudget = { left: this.limits.maxPages };
 
     for (let round = 0; round < this.limits.maxToolRounds; round++) {
       const response = await this.client.beta.messages.create({
@@ -232,7 +240,7 @@ export class ClaudeTutor implements Tutor {
       }
 
       // Tous les résultats d'outils repartent dans UN seul message utilisateur.
-      const results = await Promise.all(toolCalls.map((call) => this.runTool(call)));
+      const results = await Promise.all(toolCalls.map((call) => this.runTool(call, budget)));
       this.messages.push({ role: "user", content: results });
     }
 
@@ -244,7 +252,7 @@ export class ClaudeTutor implements Tutor {
     return this.knownUrls.has(knownKey(url)) || wikipediaArticleTitle(url) !== undefined;
   }
 
-  private async runTool(call: Beta.BetaToolUseBlock): Promise<Beta.BetaToolResultBlockParam> {
+  private async runTool(call: Beta.BetaToolUseBlock, budget: PageBudget): Promise<Beta.BetaToolResultBlockParam> {
     try {
       // Les arguments viennent du modèle : on ne garde que des chaînes.
       const input = call.input as { url?: unknown; cherche?: unknown };
@@ -256,6 +264,11 @@ export class ClaudeTutor implements Tutor {
         this.onGuessRefused(url, reason);
         throw new Error(reason);
       }
+      // Décompté avant tout `await` : les pages demandées ensemble se partagent bien le même budget.
+      if (budget.left <= 0) {
+        throw new Error("Limite de pages atteinte pour cette réponse. Réponds avec les pages déjà lues, ou dis que tu ne sais pas.");
+      }
+      budget.left--;
       this.onSourceRead(url);
       const page = await this.sources.fetchPage(url, { search: cherche });
       this.readUrls.add(normalizeUrl(url)).add(normalizeUrl(page.url));
