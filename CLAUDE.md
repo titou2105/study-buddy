@@ -41,9 +41,9 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-25 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
-**US-3.4 en cours** : quota (20 questions par jour, repli sur la démo) et compteur Upstash (D12) codés, mais le vrai tuteur n'est pas activé en ligne.
-Prochaine étape : Thomas crée la base Upstash et règle les variables sur Vercel ; ensuite, une semaine de coût à vérifier.
+2026-12-27 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. US-4.2 faite : `/cockpit` est en ligne.
+**US-3.4 en cours** : quota (20 questions par jour, repli sur la démo) et 8 pages au plus par réponse, compteur Upstash (D12) : codés, mais le vrai tuteur n'est pas activé en ligne.
+Prochaine étape : Thomas crée la base Upstash et règle Vercel (`ONLINE_TUTOR=on` en dernier, puis redéployer) ; essai de 2 ou 3 questions en ligne, README à jour, coût à contrôler 7 jours après l'activation.
 Blocages : réglages Vercel (Thomas). L'activation consomme le crédit API (5 $ prépayés). Dépôt public `titou2105/study-buddy`.
 
 ## Décisions

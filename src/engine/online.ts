@@ -11,7 +11,7 @@ import { readUpstashSettings, UpstashQuotaCounter } from "./upstash-quota.ts";
  */
 
 /** Plafonds d'une réponse en ligne, pour borner son coût. Le terminal garde ses limites plus larges. */
-export const ONLINE_LIMITS: AnswerLimits = { maxTokens: 4000, maxToolRounds: 6 };
+export const ONLINE_LIMITS: AnswerLimits = { maxTokens: 4000, maxToolRounds: 6, maxPages: 8 };
 
 /** Longueur totale du fil de parcours renvoyé à Claude : chaque message fait repayer tout le fil. */
 export const ONLINE_HISTORY_CHARS = 24_000;
