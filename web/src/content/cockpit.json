@@ -1,7 +1,7 @@
 {
   "name": "Study Buddy",
   "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "vision": [
     {
       "title": "Le problème",
@@ -429,9 +429,12 @@
               "id": "US-5.1",
               "title": "Générer un plan de parcours",
               "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
-              "criteria": [],
+              "criteria": [
+                "Quand je lance `/parcours git`, la première réponse ne contient que le plan : 5 leçons numérotées, chacune avec un titre et un objectif d'une ligne, puis l'invitation à commencer. Aucune leçon n'est entamée.",
+                "Un plan qui ne cite aucune page lue pendant cette réponse est refusé par le code : l'application affiche « Je ne sais pas », n'enregistre aucun parcours et n'efface pas l'ancien."
+              ],
               "size": "S",
-              "status": "todo"
+              "status": "in_progress"
             },
             {
               "id": "US-5.2",

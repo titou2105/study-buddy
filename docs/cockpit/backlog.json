@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-27",
+    "updatedAt": "2026-12-28",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -440,9 +440,13 @@
       "epic": "E5",
       "title": "Générer un plan de parcours",
       "story": "En tant que Thomas, je veux que /parcours git me propose un plan de 5 leçons construit à partir des sources, afin de savoir où je vais.",
-      "criteria": [],
+      "criteria": [
+        "Quand je lance `/parcours git`, la première réponse ne contient que le plan : 5 leçons numérotées, chacune avec un titre et un objectif d'une ligne, puis l'invitation à commencer. Aucune leçon n'est entamée.",
+        "Un plan qui ne cite aucune page lue pendant cette réponse est refusé par le code : l'application affiche « Je ne sais pas », n'enregistre aucun parcours et n'efface pas l'ancien."
+      ],
       "size": "S",
-      "status": "todo"
+      "status": "in_progress",
+      "note": "Critères validés par Thomas le 2026-12-28 (proposés dans la PR 14). Le garde-fou laisse passer un plan sans source en mode parcours, et le terminal enregistre même un « Je ne sais pas » : c'est ce que l'US corrige. À vérifier avec le vrai Claude, avec l'accord de Thomas (crédit API) : 3 `/recommencer git`, en relançant l'application à chaque fois."
     },
     {
       "id": "US-5.2",
@@ -704,6 +708,21 @@
       ],
       "decision": "Upstash Redis, appelé en HTTP sans dépendance de plus. Si la base manque ou tombe en panne, la démo répond.",
       "date": "2026-12-25"
+    },
+    {
+      "id": "D13",
+      "question": "Sur quelles sources le plan d'un parcours s'appuie-t-il ?",
+      "status": "decided",
+      "options": [
+        "Le sommaire de la page d'entrée : chaque leçon nomme le chapitre dont elle vient, et la page est lue au moment de la leçon",
+        "La page d'entrée, simplement citée sous le plan : le plus simple, mais le plan peut être surtout inventé",
+        "Une page lue par leçon dès le plan : le plus solide, mais environ 5 lectures avant le premier mot"
+      ],
+      "decision": "Le sommaire de la page d'entrée : chaque leçon nomme le chapitre dont elle vient, et la page est lue au moment de la leçon. Adapté à Git, dont la page d'entrée est le livre ; à vérifier pour AWS, maths et histoire.",
+      "date": "2026-12-28",
+      "related": [
+        "US-5.1"
+      ]
     }
   ],
   "risks": [
