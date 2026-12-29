@@ -3,7 +3,7 @@ import { MOCK_PATHS } from "../mocks/pages.ts";
 import type { SourceProvider } from "../sources/types.ts";
 import { noSourceMessage } from "./guard.ts";
 import { MOCK_MODEL } from "./cost.ts";
-import type { Tutor, Turn, UsageListener } from "./types.ts";
+import type { PathStart, Tutor, Turn, UsageListener } from "./types.ts";
 
 /** Repère « Leçon 3/5 » dans une réponse du mock : c'est ce qui permet de reprendre un parcours. */
 const LESSON_MARK = /^\[mock\] Leçon (\d+)\//;
@@ -29,8 +29,10 @@ export class MockTutor implements Tutor {
     return this.reportUsage(question, await this.answer(question));
   }
 
-  async startPath(topic: string): Promise<string> {
-    return this.reportUsage(topic, await this.openPath(topic));
+  async startPath(topic: string): Promise<PathStart> {
+    const start = await this.openPath(topic);
+    this.reportUsage(topic, start.text);
+    return start;
   }
 
   /**
@@ -73,16 +75,22 @@ export class MockTutor implements Tutor {
     ].join("\n");
   }
 
-  private async openPath(topic: string): Promise<string> {
+  private async openPath(topic: string): Promise<PathStart> {
+    // Comme le vrai tuteur : un plan refusé fait quitter le parcours précédent.
+    this.path = undefined;
     const subject = this.pathSubject(topic);
     if (!subject) {
-      return `[mock] Pas de parcours pour « ${topic} ». Essaie : ${Object.keys(MOCK_PATHS).join(", ")}.`;
+      const text = `[mock] Pas de parcours pour « ${topic} ». Essaie : ${Object.keys(MOCK_PATHS).join(", ")}.`;
+      return { accepted: false, text };
     }
     const source = await this.sourceLine(subject);
-    if (!source) return `[mock] ${noSourceMessage()}`;
+    if (!source) return { accepted: false, text: `[mock] ${noSourceMessage()}` };
     this.path = { subject, next: 0 };
-    const plan = MOCK_PATHS[subject.id].map((title, i) => `  ${i + 1}. ${title}`).join("\n");
-    return `[mock] Parcours « ${subject.label} » :\n${plan}\n\n${source}\n\nTape « suivant » pour commencer la leçon 1.`;
+    const plan = MOCK_PATHS[subject.id]
+      .map(({ title, goal, chapter }, i) => `${i + 1}. ${title} — ${goal} (chapitre : ${chapter})`)
+      .join("\n");
+    const text = `[mock] Parcours « ${subject.label} » :\n${plan}\n\n${source}\n\nTape « suivant » pour commencer la leçon 1.`;
+    return { accepted: true, text };
   }
 
   /** Retrouve la prochaine leçon d'après la dernière « Leçon N/… » de l'historique. */
@@ -125,7 +133,7 @@ export class MockTutor implements Tutor {
     if (!source) return `[mock] ${noSourceMessage()}`;
     this.path!.next += 1;
     return (
-      `[mock] Leçon ${next + 1}/${lessons.length} — ${lessons[next]}\n` +
+      `[mock] Leçon ${next + 1}/${lessons.length} — ${lessons[next].title}\n` +
       "(Ici, le vrai tuteur expliquerait la notion à partir de la doc officielle et poserait une question de vérification.)\n\n" +
       `${source}\n\nTape « suivant » pour continuer.`
     );

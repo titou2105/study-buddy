@@ -22,7 +22,7 @@ const QUESTION = "Comment faire un rebase avec git ?";
 const REAL_ANSWER = "Je ne sais pas : réponse du faux modèle.";
 
 /** Un serveur d'essai : vrai code du tuteur Claude, mais faux modèle et pages fictives, donc aucun appel payant. */
-function setup(counter: QuotaCounter = new MemoryQuotaCounter(), modelError?: Error) {
+function setup(counter: QuotaCounter = new MemoryQuotaCounter(), modelError?: Error, script: object[] = []) {
   const modelCalls: { max_tokens: number; messages: { role: string; content: unknown }[] }[] = [];
   const counterErrors: unknown[] = [];
   const clock = { now: new Date("2026-12-24T11:00:00Z") };
@@ -37,6 +37,7 @@ function setup(counter: QuotaCounter = new MemoryQuotaCounter(), modelError?: Er
             stop_reason: "end_turn",
             usage: { input_tokens: 1, output_tokens: 1 },
             content: [{ type: "text", text: REAL_ANSWER }],
+            ...script.shift(), // réponses prévues d'abord, puis toujours REAL_ANSWER
           };
         },
       },
@@ -199,18 +200,41 @@ describe("runPathStepOnline (le parcours partage le même quota)", () => {
 });
 
 describe("parcours commencé en démo, puis retour du vrai tuteur", () => {
-  it("redémarre une seule fois avec un vrai plan, puis avance", async () => {
-    const { deps, modelCalls } = setup();
+  it("redémarre une seule fois avec un vrai plan, puis avance", async (t) => {
+    // Le faux modèle lit la page de départ, puis donne un plan qui la cite ; le réseau est remplacé.
+    const start = SUBJECTS[0].startUrl;
+    const realPlan = `1. Les bases — créer un dépôt\n\nSource : Pro Git — ${start}`;
+    t.mock.method(globalThis, "fetch", async () =>
+      Object.defineProperty(new Response("<title>Pro Git</title>"), "url", { value: start }),
+    );
+    const { deps, modelCalls } = setup(undefined, undefined, [
+      {
+        stop_reason: "tool_use",
+        content: [{ type: "tool_use", id: "t1", name: "lire_doc_officielle", input: { url: start } }],
+      },
+      { content: [{ type: "text", text: realPlan }] },
+    ]);
     const history: Turn[] = [{ role: "tutor", text: "[mock] Parcours" }];
 
     const plan = await runPathStepOnline(REAL, { topic: "git", history, message: "suivant" }, deps);
     history.push({ role: "user", text: "suivant" }, { role: "tutor", text: plan.text });
     await runPathStepOnline(REAL, { topic: "git", history, message: "leçon une" }, deps);
 
-    const second = JSON.stringify(modelCalls[1].messages);
-    assert.ok(second.includes(REAL_ANSWER), "le vrai plan est renvoyé à Claude");
+    assert.deepEqual(plan, { text: realPlan });
+    const second = JSON.stringify(modelCalls[2].messages);
+    assert.ok(second.includes("créer un dépôt"), "le vrai plan est renvoyé à Claude");
     assert.ok(second.includes("leçon une"), "le message du visiteur n'est pas ignoré");
     assert.doesNotMatch(second, /\[mock\]/);
+  });
+});
+
+describe("plan refusé en ligne (US-5.1)", () => {
+  it("le signale à la page, au démarrage comme au retour du vrai tuteur", async () => {
+    const { deps } = setup();
+    const refused = { text: REAL_ANSWER, planRefused: true };
+    assert.deepEqual(await runPathStepOnline(REAL, { topic: "git", history: [], message: "" }, deps), refused);
+    const history: Turn[] = [{ role: "tutor", text: "[mock] Parcours" }];
+    assert.deepEqual(await runPathStepOnline(REAL, { topic: "git", history, message: "suivant" }, deps), refused);
   });
 });
 

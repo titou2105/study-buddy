@@ -132,11 +132,14 @@ async function main(): Promise<void> {
           if (saved) console.log(`Parcours ${saved.label} déjà terminé : on repart du début.`);
           // Si le tuteur échoue, les messages suivants ne doivent pas s'ajouter à l'ancien parcours.
           activeTopic = undefined;
-          const answer = await tutor.startPath(topic);
-          console.log(answer);
-          const started = beginPath(progress, topic, answer, new Date());
+          const start = await tutor.startPath(topic);
+          console.log(start.text);
+          const started = beginPath(progress, topic, start, new Date());
           activeTopic = started?.topic;
           if (started) await persist(started.progress);
+          // Plan refusé (US-5.1) : rien n'est enregistré, et on rassure sur l'ancien parcours s'il y en a un.
+          const kept = start.accepted ? undefined : findPath(progress, topic);
+          if (kept) console.log(`\n📌 Ton ancien parcours est conservé : ${describePath(kept)} → /parcours ${kept.topic}`);
         }
       } else {
         const answer = await tutor.ask(line);

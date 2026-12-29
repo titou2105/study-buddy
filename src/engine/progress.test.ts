@@ -78,8 +78,15 @@ describe("Progression des parcours (US-6.1)", () => {
     assert.equal(progress.paths.maths.currentLesson, 1);
   });
 
+  it("plan refusé : rien n'est enregistré, l'ancien parcours reste intact (US-5.1)", async () => {
+    const before = await playPath("git", 2);
+    const copy = structuredClone(before);
+    assert.equal(beginPath(before, "git", { accepted: false, text: "Je ne sais pas" }, LATER), undefined);
+    assert.deepEqual(before, copy);
+  });
+
   it("ne sauve rien pour un sujet inconnu", () => {
-    assert.equal(beginPath(emptyProgress(), "cuisine", "Pas de parcours", NOW), undefined);
+    assert.equal(beginPath(emptyProgress(), "cuisine", { accepted: true, text: "plan" }, NOW), undefined);
   });
 
   it("ignore un sujet abîmé mais garde les autres ; refuse un format inconnu", async () => {

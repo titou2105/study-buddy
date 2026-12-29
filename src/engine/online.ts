@@ -1,7 +1,7 @@
 import { resolveModel, type AnswerLimits } from "../tutor/claude.ts";
 import type { Tutor, Turn } from "../tutor/types.ts";
 import { createEngine, type EngineConfig, type EngineOptions } from "./index.ts";
-import { runPathStep, type PathStep } from "./path.ts";
+import { runPathStep, type PathStep, type PathStepAnswer } from "./path.ts";
 import { DAILY_QUESTION_LIMIT, MemoryQuotaCounter, reserveQuestion, type QuotaCounter } from "./quota.ts";
 import { readUpstashSettings, UpstashQuotaCounter } from "./upstash-quota.ts";
 
@@ -74,15 +74,14 @@ export interface OnlineDeps {
   onCounterError?: (error: unknown) => void;
 }
 
-export interface OnlineAnswer {
-  text: string;
+export interface OnlineAnswer extends PathStepAnswer {
   /** Présent quand la démo a remplacé le vrai tuteur : à montrer au visiteur. */
   notice?: string;
 }
 
 /** Une question libre. */
 export function askOnline(config: EngineConfig, question: string, deps: OnlineDeps): Promise<OnlineAnswer> {
-  return answerOnline(config, deps, (tutor) => tutor.ask(question));
+  return answerOnline(config, deps, async (tutor) => ({ text: await tutor.ask(question) }));
 }
 
 /** Une étape de parcours. */
@@ -99,19 +98,19 @@ export function runPathStepOnline(config: EngineConfig, step: PathStep, deps: On
 async function answerOnline(
   config: EngineConfig,
   deps: OnlineDeps,
-  play: (tutor: Tutor, isReal: boolean) => Promise<string>,
+  play: (tutor: Tutor, isReal: boolean) => Promise<PathStepAnswer>,
 ): Promise<OnlineAnswer> {
   const demo: EngineConfig = { ...config, ...DEMO };
-  if (config.llm !== "claude") return { text: await play(createEngine(demo), false) };
+  if (config.llm !== "claude") return play(createEngine(demo), false);
 
   const reservation = await reserveQuestion(deps.counter, deps.now?.() ?? new Date());
   if (reservation.status === "granted") {
     const tutor = createEngine(config, { client: deps.client, limits: ONLINE_LIMITS });
-    return { text: await play(tutor, true) };
+    return play(tutor, true);
   }
   if (reservation.status === "unavailable") deps.onCounterError?.(reservation.error);
   return {
-    text: await play(createEngine(demo), false),
+    ...(await play(createEngine(demo), false)),
     notice: reservation.status === "exhausted" ? EXHAUSTED_NOTICE : UNAVAILABLE_NOTICE,
   };
 }

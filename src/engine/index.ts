@@ -12,10 +12,10 @@ import type { Tutor, UsageListener } from "../tutor/types.ts";
  * Chaque interface lit sa propre configuration puis la passe au moteur.
  */
 
-export type { Tutor, Turn, UsageListener } from "../tutor/types.ts";
+export type { PathStart, Tutor, Turn, UsageListener } from "../tutor/types.ts";
 export { addUsage, formatUsage, NO_USAGE, type TokenUsage } from "../tutor/cost.ts";
 export { friendlyError, type ErrorAudience } from "../tutor/errors.ts";
-export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep } from "./path.ts";
+export { parsePathStep, runPathStep, PATH_LIMITS, type PathStep, type PathStepAnswer } from "./path.ts";
 export {
   beginPath,
   describePath,

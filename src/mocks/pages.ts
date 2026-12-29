@@ -47,34 +47,121 @@ export const MOCK_PAGES: Record<string, DocPage> = {
   },
 };
 
+/** Une leçon du plan : son titre, son objectif en une ligne, et le chapitre ou l'article dont elle vient (D13). */
+export interface MockLesson {
+  title: string;
+  goal: string;
+  chapter: string;
+}
+
 /** Parcours fictifs : 5 leçons progressives par sujet. */
-export const MOCK_PATHS: Record<string, string[]> = {
+export const MOCK_PATHS: Record<string, MockLesson[]> = {
   git: [
-    "Qu'est-ce qu'un dépôt et un commit ?",
-    "Les branches : travailler en parallèle",
-    "Fusionner : merge",
-    "Réécrire l'historique : rebase",
-    "Collaborer : remote, push, pull request",
+    {
+      title: "Qu'est-ce qu'un dépôt et un commit ?",
+      goal: "créer un dépôt et y enregistrer une première version",
+      chapter: "Les bases de Git",
+    },
+    {
+      title: "Les branches : travailler en parallèle",
+      goal: "créer une branche et passer de l'une à l'autre",
+      chapter: "Les branches en bref",
+    },
+    {
+      title: "Fusionner : merge",
+      goal: "réunir deux branches et régler un conflit simple",
+      chapter: "Branches et fusions : les bases",
+    },
+    {
+      title: "Réécrire l'historique : rebase",
+      goal: "savoir quand rebaser, et quand ne pas le faire",
+      chapter: "Rebaser (Rebasing)",
+    },
+    {
+      title: "Collaborer : remote, push, pull request",
+      goal: "partager ton travail et proposer une modification",
+      chapter: "Contribution à un projet",
+    },
   ],
   aws: [
-    "Le cloud et les régions AWS",
-    "IAM : qui a le droit de faire quoi",
-    "S3 : stocker des fichiers",
-    "EC2 et Lambda : faire tourner du code",
-    "Maîtriser sa facture (offre gratuite)",
+    {
+      title: "Le cloud et les régions AWS",
+      goal: "choisir où tourne ton application",
+      chapter: "Régions et zones de disponibilité",
+    },
+    {
+      title: "IAM : qui a le droit de faire quoi",
+      goal: "donner à chacun les seuls droits utiles",
+      chapter: "IAM",
+    },
+    {
+      title: "S3 : stocker des fichiers",
+      goal: "ranger un fichier et contrôler qui peut le lire",
+      chapter: "Amazon S3",
+    },
+    {
+      title: "EC2 et Lambda : faire tourner du code",
+      goal: "choisir entre un serveur et une fonction",
+      chapter: "Amazon EC2 et AWS Lambda",
+    },
+    {
+      title: "Maîtriser sa facture (offre gratuite)",
+      goal: "poser une alerte avant de dépenser",
+      chapter: "AWS Billing",
+    },
   ],
   maths: [
-    "Les fonctions",
-    "La pente d'une droite",
-    "La dérivée comme pente de la tangente",
-    "Calculer des dérivées simples",
-    "Étudier les variations d'une fonction",
+    {
+      title: "Les fonctions",
+      goal: "lire une fonction comme une machine à transformer des nombres",
+      chapter: "Fonction (mathématiques)",
+    },
+    {
+      title: "La pente d'une droite",
+      goal: "mesurer de combien une droite monte",
+      chapter: "Pente (mathématiques)",
+    },
+    {
+      title: "La dérivée comme pente de la tangente",
+      goal: "relier la dérivée à une vitesse",
+      chapter: "Dérivée",
+    },
+    {
+      title: "Calculer des dérivées simples",
+      goal: "dériver une puissance et une somme",
+      chapter: "Opérations sur les dérivées",
+    },
+    {
+      title: "Étudier les variations d'une fonction",
+      goal: "trouver où une fonction monte et descend",
+      chapter: "Fonction monotone",
+    },
   ],
   histoire: [
-    "La France à la fin de l'Ancien Régime",
-    "1789 : les États généraux",
-    "La monarchie constitutionnelle",
-    "La République et la Terreur",
-    "Du Directoire à Bonaparte",
+    {
+      title: "La France à la fin de l'Ancien Régime",
+      goal: "situer les trois ordres et la crise du royaume",
+      chapter: "Ancien Régime",
+    },
+    {
+      title: "1789 : les États généraux",
+      goal: "comprendre comment la crise devient révolution",
+      chapter: "États généraux de 1789",
+    },
+    {
+      title: "La monarchie constitutionnelle",
+      goal: "expliquer comment le pouvoir du roi est limité",
+      chapter: "Monarchie constitutionnelle",
+    },
+    {
+      title: "La République et la Terreur",
+      goal: "situer la chute du roi et le gouvernement d'exception",
+      chapter: "Première République",
+    },
+    {
+      title: "Du Directoire à Bonaparte",
+      goal: "expliquer comment Bonaparte prend le pouvoir",
+      chapter: "Directoire",
+    },
   ],
 };
