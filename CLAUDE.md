@@ -42,10 +42,10 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 
 ## Où on en est
 2026-12-29 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. Dépôt public `titou2105/study-buddy`.
-**US-5.1 en cours** (M3, branche `us-5.1-plan-parcours`) : code, tests mock et relecture faits et corrigés ; PR pas ouverte. Reste : l'essai payant (3 `/recommencer git`, `PROGRESS_FILE` temporaire, application relancée à chaque fois), avec l'accord de Thomas ; contrôler 5 leçons, vrais chapitres, source, invitation, aucune leçon entamée. Puis clore et livrer.
+**US-5.1 livrée** (M3) : plan de parcours sourcé, 3 essais sur 3 conformes avec le vrai Claude (Git seulement ; AWS, maths et histoire non essayés).
 **US-3.4 en cours** : quota, 8 pages au plus par réponse et compteur Upstash (D12) codés ; le vrai tuteur n'est pas activé en ligne.
 Blocages (US-3.4) : Thomas crée la base Upstash et règle Vercel (`ONLINE_TUTOR=on` en dernier, puis redéployer), ce qui consomme le crédit API (5 $ prépayés) ; ensuite 2 ou 3 questions d'essai, README, coût à contrôler à 7 jours.
-PR 14 ouverte : D14 à D18 et les critères des US-5.2 et 6.4 restent à valider ; elle entrera en conflit avec cette branche sur l'US-5.1 et D13.
+PR 14 ouverte : D14 à D18 et les critères des US-5.2 et 6.4 restent à valider ; elle est en conflit avec `main` sur l'US-5.1 et D13.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
