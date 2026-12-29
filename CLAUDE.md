@@ -41,8 +41,8 @@ Voir `.env.example`. Ne jamais commiter `.env`.
 - Le tuteur résume et cite la source (URL), il ne recopie pas les pages (extrait plafonné à 6000 caractères).
 
 ## Où on en est
-2026-12-28 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. Dépôt public `titou2105/study-buddy`.
-**US-5.1 en cours** (M3, branche `us-5.1-plan-parcours`) : critères validés et D13 tranchée (plan tiré du sommaire), aucun code écrit. Prochaine étape : objectifs et chapitres dans le mock et le prompt, plan sans source refusé par `guard.ts`, ancien parcours gardé dans `src/index.ts`, tests.
+2026-12-29 — Jalon en cours : M2 « En ligne » (6/7, prévu le 24/12). M1 clos. Dépôt public `titou2105/study-buddy`.
+**US-5.1 en cours** (M3, branche `us-5.1-plan-parcours`) : plan de construction validé par Thomas le 29/12, détaillé dans la `note` de l'US (backlog), aucun code écrit. Prochaine étape : coder ce plan sans le refaire valider, puis demander l'accord de Thomas avant l'essai payant (3 `/recommencer git`).
 **US-3.4 en cours** : quota, 8 pages au plus par réponse et compteur Upstash (D12) codés ; le vrai tuteur n'est pas activé en ligne.
 Blocages (US-3.4) : Thomas crée la base Upstash et règle Vercel (`ONLINE_TUTOR=on` en dernier, puis redéployer), ce qui consomme le crédit API (5 $ prépayés) ; ensuite 2 ou 3 questions d'essai, README, coût à contrôler à 7 jours.
 PR 14 ouverte : D14 à D18 et les critères des US-5.2 et 6.4 restent à valider ; elle entrera en conflit avec cette branche sur l'US-5.1 et D13.

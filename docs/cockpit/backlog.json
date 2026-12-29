@@ -3,7 +3,7 @@
   "project": {
     "name": "Study Buddy",
     "tagline": "Un tuteur IA qui ne t'invente rien, le prouve, et se souvient de toi.",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "repo": "titou2105/study-buddy"
   },
   "milestones": [
@@ -446,7 +446,7 @@
       ],
       "size": "S",
       "status": "in_progress",
-      "note": "Critères validés par Thomas le 2026-12-28 (proposés dans la PR 14). Le garde-fou laisse passer un plan sans source en mode parcours, et le terminal enregistre même un « Je ne sais pas » : c'est ce que l'US corrige. À vérifier avec le vrai Claude, avec l'accord de Thomas (crédit API) : 3 `/recommencer git`, en relançant l'application à chaque fois."
+      "note": "Critères validés par Thomas le 2026-12-28 (proposés dans la PR 14). Le garde-fou laisse passer un plan sans source en mode parcours, et le terminal enregistre même un « Je ne sais pas » : c'est ce que l'US corrige. À vérifier avec le vrai Claude, avec l'accord de Thomas (crédit API) : 3 `/recommencer git`, en relançant l'application à chaque fois. Plan validé par Thomas le 2026-12-29 : (1) prompt : lire la page d'entrée, puis donner le plan seul (titre, objectif, chapitre), la source et l'invitation ; le chapitre est lu au moment de la leçon ; (2) garde-fou : le plan cite au moins une page lue pendant cette réponse (`readUrls` couvre aujourd'hui toute la conversation), et `startPath` repart d'une conversation neuve ; après un refus, le tuteur quitte le mode parcours ; (3) `startPath` indique si le plan est accepté ou refusé, l'interface ne le devine pas d'après le texte ; (4) terminal : plan refusé = rien d'enregistré, rappel que l'ancien parcours est conservé ; (5) web : plan refusé affiché mais pas enregistré ; (6) mock : objectifs et chapitres pour les 4 sujets ; (7) tests : sans source, page lue avant mais pas pendant, page inventée, ancien parcours intact. Pages d'entrée vérifiées sans Claude : sommaire complet pour Git, liste de services pour AWS, surtout le XXe siècle pour Histoire, aucun lien de chapitre pour Maths (nommer une section ou un article)."
     },
     {
       "id": "US-5.2",
