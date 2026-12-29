@@ -47,7 +47,7 @@ describe("MockTutor", () => {
 
   it("déroule un parcours leçon par leçon", async () => {
     const tutor = new MockTutor(new MockSourceProvider());
-    assert.match(await tutor.startPath("git"), /Parcours/);
+    assert.match((await tutor.startPath("git")).text, /Parcours/);
     assert.match(await tutor.ask("suivant"), /Leçon 1\//);
     assert.match(await tutor.ask("suivant"), /Leçon 2\//);
   });

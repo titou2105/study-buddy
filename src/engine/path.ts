@@ -49,11 +49,21 @@ export function parsePathStep(body: unknown): PathStep | { error: string } {
   return { topic, history, message };
 }
 
+/** Réponse à une étape. */
+export interface PathStepAnswer {
+  text: string;
+  /** Présent si le tuteur devait donner un plan et qu'il a été refusé : à afficher, pas à enregistrer (US-5.1). */
+  planRefused?: true;
+}
+
 /** Joue une étape : démarre le parcours, ou le reprend puis répond au nouveau message. */
-export function runPathStep(tutor: Tutor, step: PathStep): Promise<string> {
-  if (step.history.length === 0) return tutor.startPath(step.topic);
+export async function runPathStep(tutor: Tutor, step: PathStep): Promise<PathStepAnswer> {
+  if (step.history.length === 0) {
+    const { accepted, text } = await tutor.startPath(step.topic);
+    return accepted ? { text } : { text, planRefused: true };
+  }
   tutor.resumePath(step.topic, step.history);
-  return tutor.ask(step.message);
+  return { text: await tutor.ask(step.message) };
 }
 
 /**

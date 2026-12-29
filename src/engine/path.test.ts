@@ -10,7 +10,7 @@ import { parsePathStep, PATH_LIMITS, runPathStep, type PathStep } from "./path.t
 async function step(topic: string, history: Turn[], message = ""): Promise<Turn[]> {
   const parsed = parsePathStep({ topic, history, message });
   assert.ok(!("error" in parsed), "error" in parsed ? parsed.error : "");
-  const answer = await runPathStep(new MockTutor(new MockSourceProvider()), parsed as PathStep);
+  const { text: answer } = await runPathStep(new MockTutor(new MockSourceProvider()), parsed as PathStep);
   const user: Turn[] = history.length > 0 ? [{ role: "user", text: message }] : [];
   return [...history, ...user, { role: "tutor", text: answer }];
 }

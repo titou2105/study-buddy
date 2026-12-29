@@ -1,5 +1,6 @@
 import { subjectsList } from "../config/subjects.ts";
 import { extractUrls, normalizeUrl } from "../sources/urls.ts";
+import type { PathStart } from "./types.ts";
 
 /**
  * Garde-fou « pas de source, pas de réponse » (US-2.5).
@@ -44,4 +45,16 @@ export function guardAnswer(answer: string, readUrls: ReadonlySet<string>, optio
   // Ailleurs qu'en parcours, une explication sans source est bloquée.
   if (cited.length === 0 && !options.inPath) return noSourceMessage();
   return answer;
+}
+
+/**
+ * Garde-fou du plan de parcours (US-5.1), plus strict que celui des leçons : le plan doit citer au moins
+ * une page lue, et un « je ne sais pas » n'est pas un plan, même s'il cite une page.
+ * @param readUrls URL lues pendant cette réponse seulement (forme normalisée).
+ */
+export function guardPlan(answer: string, readUrls: ReadonlySet<string>): PathStart {
+  const text = guardAnswer(answer, readUrls);
+  // Un refus mis en forme (« **Je ne sais pas** ») reste un refus.
+  const plain = text.replace(/^[\s#*_>]+/, "");
+  return { accepted: text === answer && !isDeclaredRefusal(plain), text };
 }

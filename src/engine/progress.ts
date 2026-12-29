@@ -1,5 +1,5 @@
 import { guessSubject } from "../config/subjects.ts";
-import type { Turn } from "../tutor/types.ts";
+import type { PathStart, Turn } from "../tutor/types.ts";
 import { PATH_LIMITS } from "./path.ts";
 
 /**
@@ -72,22 +72,23 @@ export function findLesson(text: string): { current: number; total: number } | u
 
 /**
  * Enregistre le début d'un parcours. Un parcours relancé sur le même sujet repart de zéro
- * (les autres sujets ne bougent pas). Renvoie `undefined` si le sujet est inconnu : rien à sauver.
+ * (les autres sujets ne bougent pas). Renvoie `undefined` s'il n'y a rien à sauver : plan refusé (US-5.1)
+ * ou sujet inconnu. L'ancien parcours reste alors intact.
  */
 export function beginPath(
   progress: Progress,
   topicText: string,
-  firstAnswer: string,
+  start: PathStart,
   now: Date,
 ): { progress: Progress; topic: string } | undefined {
-  const subject = guessSubject(topicText);
+  const subject = start.accepted ? guessSubject(topicText) : undefined;
   if (!subject) return undefined;
   const date = now.toISOString();
   const path: PathProgress = {
     topic: subject.id,
     label: subject.label,
     currentLesson: 0,
-    turns: [{ role: "tutor", text: firstAnswer }],
+    turns: [{ role: "tutor", text: start.text }],
     startedAt: date,
     updatedAt: date,
   };

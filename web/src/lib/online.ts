@@ -40,6 +40,6 @@ function currentConfig() {
   return engine;
 }
 
-function toResponse({ text, notice }: OnlineAnswer): AskResponse {
-  return { ...structureAnswer(text), notice };
+function toResponse({ text, notice, planRefused }: OnlineAnswer): AskResponse {
+  return { ...structureAnswer(text), notice, planRefused };
 }

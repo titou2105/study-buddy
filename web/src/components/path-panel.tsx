@@ -6,7 +6,7 @@ import { Notice } from "@/components/notice";
 import { Sources } from "@/components/sources";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_QUESTION_LENGTH, PATH_MAX_TURNS, type AskResponse, type PathTurn } from "@/lib/ask-types";
+import { MAX_QUESTION_LENGTH, PATH_MAX_TURNS, type AskResponse, type PathTurn, type TutorAnswer } from "@/lib/ask-types";
 import { clearPath, loadPath, savePath, type SavedPath } from "@/lib/path-storage";
 
 export interface PathSubject {
@@ -22,6 +22,8 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
   const [path, setPath] = useState<SavedPath | undefined>();
   const [pending, setPending] = useState<Pending>({ kind: "none" });
   const [error, setError] = useState<string | undefined>();
+  /** Plan refusé faute de source : affiché, jamais ajouté au fil ni enregistré (US-5.1). */
+  const [refusedPlan, setRefusedPlan] = useState<PathTurn | undefined>();
   const [message, setMessage] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const busy = pending.kind !== "none";
@@ -46,10 +48,12 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
   async function start(subject: PathSubject) {
     if (busy) return;
     setError(undefined);
+    setRefusedPlan(undefined);
     setPending({ kind: "start", label: subject.label });
     const result = await callPath({ topic: subject.id, history: [] });
     setPending({ kind: "none" });
     if ("error" in result) return setError(result.error);
+    if (result.planRefused) return setRefusedPlan(tutorTurn(result));
     update({ topic: subject.id, label: subject.label, turns: [tutorTurn(result)] });
   }
 
@@ -60,11 +64,14 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
       return setError("Ce parcours est arrivé au bout de sa mémoire. Lance un nouveau parcours.");
     }
     setError(undefined);
+    setRefusedPlan(undefined);
     setPending({ kind: "message", text: sent });
     const history = path.turns.map(({ role, text }) => ({ role, text }));
     const result = await callPath({ topic: path.topic, history, message: sent });
     setPending({ kind: "none" });
     if ("error" in result) return setError(result.error);
+    // Un parcours commencé en démo redemande un plan quand le vrai tuteur revient : il peut donc être refusé ici.
+    if (result.planRefused) return setRefusedPlan(tutorTurn(result));
     setMessage("");
     update({ ...path, turns: [...path.turns, { role: "user", text: sent }, tutorTurn(result)] });
   }
@@ -72,6 +79,7 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
   function reset() {
     update(undefined);
     setError(undefined);
+    setRefusedPlan(undefined);
     setMessage("");
   }
 
@@ -101,6 +109,7 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
           ))}
         </ul>
         {pending.kind === "start" && <Loading text={`Le tuteur prépare le parcours ${pending.label}…`} />}
+        {refusedPlan && <TurnView turn={refusedPlan} />}
         {error && <ErrorAlert message={error} />}
       </div>
     );
@@ -129,6 +138,7 @@ export function PathPanel({ subjects }: { subjects: PathSubject[] }) {
           </li>
         )}
       </ol>
+      {refusedPlan && <TurnView turn={refusedPlan} />}
       {error && <ErrorAlert message={error} />}
 
       <form onSubmit={onSubmit} className="glass flex flex-wrap gap-2 rounded-2xl p-2">
@@ -198,7 +208,7 @@ function ErrorAlert({ message }: { message: string }) {
   );
 }
 
-function tutorTurn(answer: { text: string; sources: string[]; notice?: string }): PathTurn {
+function tutorTurn(answer: TutorAnswer): PathTurn {
   return { role: "tutor", text: answer.text, sources: answer.sources, notice: answer.notice };
 }
 

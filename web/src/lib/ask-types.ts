@@ -24,7 +24,15 @@ export interface PathTurn {
 }
 
 /** Réponse des routes `/api/ask` et `/api/path` : soit la réponse du tuteur, soit un message d'erreur lisible. */
-export type AskResponse = { text: string; sources: string[]; notice?: string } | { error: string };
+export type AskResponse = TutorAnswer | { error: string };
+
+export interface TutorAnswer {
+  text: string;
+  sources: string[];
+  notice?: string;
+  /** Le plan du parcours a été refusé, faute de source : on l'affiche sans l'enregistrer (US-5.1). */
+  planRefused?: true;
+}
 
 /** Les deux modes affichés dans le bandeau. */
 export type TutorMode = "mock" | "claude";

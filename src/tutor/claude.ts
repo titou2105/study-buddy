@@ -5,8 +5,8 @@ import { normalizeUrl } from "../sources/urls.ts";
 import { safeDecode } from "../sources/links.ts";
 import { wikipediaArticleTitle } from "../sources/wikipedia.ts";
 import { NO_USAGE, type TokenUsage } from "./cost.ts";
-import { guardAnswer } from "./guard.ts";
-import type { Tutor, Turn, UsageListener } from "./types.ts";
+import { guardAnswer, guardPlan } from "./guard.ts";
+import type { PathStart, Tutor, Turn, UsageListener } from "./types.ts";
 
 import type * as Beta from "@anthropic-ai/sdk/resources/beta/index.js";
 
@@ -75,7 +75,7 @@ const READ_DOC_TOOL: Beta.BetaTool = {
 
 /** Le message qui lance un parcours (le même au démarrage et à la reprise, pour un fil identique). */
 function pathRequest(topic: string): string {
-  return `Passe en mode parcours sur le sujet : ${topic}. Commence par le plan des 5 leçons.`;
+  return `Passe en mode parcours sur le sujet : ${topic}. Donne seulement le plan des 5 leçons, sans commencer la leçon 1.`;
 }
 
 function buildSystemPrompt(): string {
@@ -91,7 +91,7 @@ ${subjects}
 Comment tu travailles :
 - Avant d'expliquer un fait, lis la page officielle pertinente avec l'outil lire_doc_officielle.
 - Ne devine jamais une adresse : pars du point de départ du sujet, puis suis les liens (« links ») des pages lues, en copiant l'URL telle quelle. Seuls les articles Wikipédia peuvent s'ouvrir directement par leur titre (https://fr.wikipedia.org/wiki/<Titre>).
-- Donne toujours « cherche » avec le mot-clé de la question : l'extrait et les liens utiles arrivent en premier.
+- Donne « cherche » avec le mot-clé de la question, sauf pour construire le plan d'un parcours : l'extrait et les liens utiles arrivent en premier.
 - Explique avec tes mots et une analogie du quotidien. Ne recopie pas de longs passages de la source.
 - Termine chaque explication par une ligne « Source : <titre> — <url> » avec la ou les pages réellement lues. Ne cite jamais une page que tu n'as pas lue avec l'outil.
 
@@ -101,7 +101,19 @@ Quand tu ne peux pas répondre (règle absolue : tu n'inventes rien) :
 - Une réponse qui n'est ni sourcée ni l'un de ces deux refus sera bloquée par l'application.
 
 Mode parcours (quand on te le demande) :
-- Propose un plan de 5 leçons progressives, puis enseigne UNE leçon à la fois.
+- Ta première réponse est le plan, et rien d'autre : ni explication, ni exemple, ni question, ni début de leçon.
+- Pour le construire, lis la page de départ du sujet, sans « cherche » pour voir tout son sommaire. N'ouvre pas encore les chapitres.
+- Chaque leçon du plan vient d'un chapitre de cette page : reprends son nom exact, sans adresse. Si la page n'a pas de chapitres, nomme une section ou un article qu'elle mentionne.
+- Le plan suit exactement ce format, avec 5 leçons progressives d'une ligne chacune :
+1. <titre> — <objectif> (chapitre : <nom>)
+…
+5. <titre> — <objectif> (chapitre : <nom>)
+
+Source : <titre de la page de départ> — <url de la page de départ>
+
+Tape « suivant » pour commencer la leçon 1.
+- Un plan sans cette ligne « Source : » sera bloqué par l'application.
+- Ensuite, enseigne UNE leçon à la fois. Avant chaque leçon, lis le chapitre prévu dans le plan ; si tu n'as plus son lien, repars de la page de départ.
 - Chaque leçon commence par une ligne « Leçon N/5 — <titre> » (l'application s'en sert pour sauvegarder la progression).
 - Chaque leçon : explication courte, exemple concret, une question de vérification, puis la ligne « Source : ». Attends la réponse avant de passer à la suite.`;
 }
@@ -160,9 +172,28 @@ export class ClaudeTutor implements Tutor {
     return this.send(question);
   }
 
-  startPath(topic: string): Promise<string> {
-    this.inPath = true;
-    return this.send(pathRequest(topic));
+  async startPath(topic: string): Promise<PathStart> {
+    // Conversation neuve : `readUrls` ne contient alors que les pages lues pendant cette réponse (US-5.1).
+    this.resetConversation();
+    let accepted = false;
+    try {
+      const start = guardPlan(await this.send(pathRequest(topic)), this.readUrls);
+      accepted = start.accepted;
+      return start;
+    } finally {
+      // Plan refusé ou erreur : on oublie cet essai, et la question suivante redevient une question libre.
+      if (accepted) this.inPath = true;
+      else this.resetConversation();
+    }
+  }
+
+  /** Oublie les échanges, les pages lues et le mode parcours. */
+  private resetConversation(): void {
+    this.inPath = false;
+    this.messages.length = 0;
+    this.readUrls.clear();
+    this.knownUrls.clear();
+    for (const subject of SUBJECTS) this.knownUrls.add(knownKey(subject.startUrl));
   }
 
   /**
@@ -174,11 +205,8 @@ export class ClaudeTutor implements Tutor {
    * et garder les échanges précédents ferait payer deux fois les mêmes tokens (US-6.2).
    */
   resumePath(topic: string, history: Turn[]): void {
+    this.resetConversation();
     this.inPath = true;
-    this.messages.length = 0;
-    this.readUrls.clear();
-    this.knownUrls.clear();
-    for (const subject of SUBJECTS) this.knownUrls.add(knownKey(subject.startUrl));
     this.messages.push({ role: "user", content: pathRequest(topic) });
     for (const turn of history) {
       this.messages.push({ role: turn.role === "tutor" ? "assistant" : "user", content: turn.text });

@@ -13,7 +13,7 @@ Study Buddy answers questions (Git first, then AWS, maths, history) using only *
 ## Features
 - **Sourced answers**: ask anything about a supported subject. The agent reads the relevant official page (git-scm.com, AWS docs, …), explains it and cites the URL.
 - **Domain allowlist**: the agent can only read pages from approved official sites (`src/config/subjects.ts`). An invented URL is never fetched.
-- **Learning paths**: `/parcours <subject>` starts a course of 5 progressive lessons with check questions. In the terminal, progress is saved locally: run `/parcours <subject>` again to resume, `/recommencer <subject>` to start over, `/progres` to see all your paths at a glance.
+- **Learning paths**: `/parcours <subject>` first shows a 5-lesson plan built from the official table of contents (a plan without a source is rejected and never saved), then teaches one lesson at a time with check questions. In the terminal, progress is saved locally: run `/parcours <subject>` again to resume, `/recommencer <subject>` to start over, `/progres` to see all your paths at a glance.
 - **Two interfaces, one engine**: a terminal app and a Next.js web app share the same engine.
 - **Runs fully offline in mock mode**, with no API key and no credit card.
 
