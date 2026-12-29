@@ -54,5 +54,7 @@ export function guardAnswer(answer: string, readUrls: ReadonlySet<string>, optio
  */
 export function guardPlan(answer: string, readUrls: ReadonlySet<string>): PathStart {
   const text = guardAnswer(answer, readUrls);
-  return { accepted: text === answer && !isDeclaredRefusal(text), text };
+  // Un refus mis en forme (« **Je ne sais pas** ») reste un refus.
+  const plain = text.replace(/^[\s#*_>]+/, "");
+  return { accepted: text === answer && !isDeclaredRefusal(plain), text };
 }

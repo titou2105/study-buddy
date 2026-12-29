@@ -68,9 +68,11 @@ describe("ClaudeTutor : plan de parcours (US-5.1, sans réseau)", () => {
   });
 
   it("ne prend pas un « je ne sais pas » pour un plan, même s'il cite une page lue", async () => {
-    const answer = `Je ne sais pas : sommaire illisible.\nSource : Pro Git — ${START}`;
-    const { tutor } = tutorPlaying(read(START), say(answer));
-    assert.deepEqual(await tutor.startPath("git"), { accepted: false, text: answer });
+    for (const refusal of ["Je ne sais pas", "**Je ne sais pas**"]) {
+      const answer = `${refusal} : sommaire illisible.\nSource : Pro Git — ${START}`;
+      const { tutor } = tutorPlaying(read(START), say(answer));
+      assert.deepEqual(await tutor.startPath("git"), { accepted: false, text: answer });
+    }
   });
 
   it("après un refus, quitte le parcours et oublie l'essai", async () => {
